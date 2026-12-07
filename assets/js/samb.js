@@ -284,8 +284,8 @@
           <label for="samb-drawer" class="btn btn-ghost btn-square btn-sm lg:hidden" aria-label="Open menu">
             <iconify-icon icon="lucide:menu" class="text-xl"></iconify-icon>
           </label>
-          <div class="min-w-0">
-            <div class="breadcrumbs hidden p-0 text-xs text-base-content/60 sm:block">
+          <div class="min-w-0 flex-1">
+            <div class="breadcrumbs hidden overflow-visible p-0 text-xs text-base-content/60 sm:block">
               <ul><li><a href="dashboard.html">Home</a></li><li>${crumb}</li></ul>
             </div>
             <h1 class="font-display truncate text-base font-semibold leading-tight sm:text-lg">${title}</h1>
