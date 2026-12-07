@@ -85,7 +85,7 @@
                     <td class="text-end font-medium" :class="r.balance > 0 ? '' : 'text-success'" x-text="SAMB.num(r.balance)"></td>
                     <td class="whitespace-nowrap text-xs text-base-content/60" x-text="r.updated"></td>
                     <td class="text-center">
-                      <a :href="'bill.html?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs gap-1" :class="r.type === 'BIL' ? 'text-primary' : 'text-success'">
+                      <a :href="'bill?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs gap-1" :class="r.type === 'BIL' ? 'text-primary' : 'text-success'">
                         <iconify-icon :icon="r.type === 'BIL' ? 'lucide:file-text' : 'lucide:receipt'" class="text-base"></iconify-icon>
                         <span class="hidden xl:inline" x-text="r.type === 'BIL' ? 'Bill' : 'Receipt'"></span>
                       </a>
@@ -123,7 +123,7 @@
       </div>
     </div>
 
-    <script src="assets/js/samb.js?v=5"></script>
+    <script src="assets/js/samb.js?v=6"></script>
     <script>
       function statement() {
         return {

@@ -1,3 +1,9 @@
+// Clean URLs: show /accounts instead of /accounts.html, and / instead of /index.html or /login.
+(function () {
+  var p = location.pathname, clean = p.replace(/\/(index|login)(\.html)?$/, "/").replace(/\.html$/, "");
+  if (clean !== p) history.replaceState(null, "", clean + location.search + location.hash);
+})();
+
 /* ==========================================================================
    SAMB e-Billing V1 prototype — shared data, app shell and helpers.
    All data below is FICTIONAL mock data for the prototype.
@@ -243,15 +249,15 @@
      ---------------------------------------------------------------------- */
   const NAV = [
     { section: "My e-Billing" },
-    { key: "dashboard", href: "dashboard.html", icon: "lucide:layout-dashboard", label: "Dashboard" },
-    { key: "accounts", href: "accounts.html", icon: "lucide:droplets", label: "My Accounts" },
-    { key: "bills", href: "bills.html", icon: "lucide:receipt-text", label: "Bills & Payments" },
-    { key: "pay", href: "pay.html", icon: "lucide:wallet", label: "Pay Bill" },
+    { key: "dashboard", href: "dashboard", icon: "lucide:layout-dashboard", label: "Dashboard" },
+    { key: "accounts", href: "accounts", icon: "lucide:droplets", label: "My Accounts" },
+    { key: "bills", href: "bills", icon: "lucide:receipt-text", label: "Bills & Payments" },
+    { key: "pay", href: "pay", icon: "lucide:wallet", label: "Pay Bill" },
     { section: "Settings" },
-    { key: "profile", href: "profile.html", icon: "lucide:user-round", label: "Profile & Security" },
-    { key: "contact", href: "contact.html", icon: "lucide:life-buoy", label: "Help & Contact" },
+    { key: "profile", href: "profile", icon: "lucide:user-round", label: "Profile & Security" },
+    { key: "contact", href: "contact", icon: "lucide:life-buoy", label: "Help & Contact" },
     { section: "SAMB Admin (demo)" },
-    { key: "admin", href: "admin-approvals.html", icon: "lucide:shield-check", label: "Pre-Reg Approvals", badge: "4" },
+    { key: "admin", href: "admin-approvals", icon: "lucide:shield-check", label: "Pre-Reg Approvals", badge: "4" },
   ];
 
   function navHTML(active) {
@@ -286,7 +292,7 @@
           </label>
           <div class="min-w-0 flex-1">
             <div class="breadcrumbs hidden overflow-visible p-0 text-xs text-base-content/60 sm:block">
-              <ul><li><a href="dashboard.html">Home</a></li><li>${crumb}</li></ul>
+              <ul><li><a href="dashboard">Home</a></li><li>${crumb}</li></ul>
             </div>
             <h1 class="font-display truncate text-base font-semibold leading-tight sm:text-lg">${title}</h1>
           </div>
@@ -337,10 +343,10 @@
               </div>
               <ul tabindex="0" class="dropdown-content menu z-40 mt-3 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
                 <li class="menu-title"><span class="truncate">${user.email}</span></li>
-                <li><a href="profile.html"><iconify-icon icon="lucide:user-round"></iconify-icon>Profile</a></li>
-                <li><a href="accounts.html"><iconify-icon icon="lucide:droplets"></iconify-icon>My Accounts</a></li>
-                <li><a href="contact.html"><iconify-icon icon="lucide:life-buoy"></iconify-icon>Help</a></li>
-                <li class="mt-1 border-t border-base-300 pt-1"><a href="login.html" class="text-error"><iconify-icon icon="lucide:log-out"></iconify-icon>Log Out</a></li>
+                <li><a href="profile"><iconify-icon icon="lucide:user-round"></iconify-icon>Profile</a></li>
+                <li><a href="accounts"><iconify-icon icon="lucide:droplets"></iconify-icon>My Accounts</a></li>
+                <li><a href="contact"><iconify-icon icon="lucide:life-buoy"></iconify-icon>Help</a></li>
+                <li class="mt-1 border-t border-base-300 pt-1"><a href="./" class="text-error"><iconify-icon icon="lucide:log-out"></iconify-icon>Log Out</a></li>
               </ul>
             </div>
           </div>
@@ -348,24 +354,24 @@
         <main id="samb-main" class="flex-1 p-4 sm:p-6 lg:p-8"></main>
         <footer class="no-print flex flex-wrap items-center justify-between gap-2 border-t border-base-300 px-4 py-4 text-xs text-base-content/55 sm:px-8">
           <span>© 2026 Syarikat Air Melaka Berhad · e-Billing SAMB</span>
-          <span class="flex gap-4"><a class="link-hover" href="contact.html">Contact Us</a><a class="link-hover" href="#">Privacy Policy</a><a class="link-hover" href="prototype-map.html">Prototype map</a></span>
+          <span class="flex gap-4"><a class="link-hover" href="contact">Contact Us</a><a class="link-hover" href="#">Privacy Policy</a><a class="link-hover" href="prototype-map">Prototype map</a></span>
         </footer>
       </div>
       <div class="drawer-side z-40 no-print">
         <label for="samb-drawer" class="drawer-overlay" aria-label="Close menu"></label>
         <aside class="samb-sidebar flex h-full flex-col">
-          <a href="dashboard.html" class="flex items-center gap-3 px-5 pt-5 pb-4">
+          <a href="dashboard" class="flex items-center gap-3 px-5 pt-5 pb-4">
             <span class="grid size-10 place-items-center rounded-xl bg-white p-1.5"><img src="assets/img/samb-mark.png" alt="SAMB" class="h-full object-contain"/></span>
             <span class="leading-tight"><span class="font-display block text-base font-bold tracking-wide text-white">SAMB</span><span class="text-[11px] text-white/55">e-Billing Portal</span></span>
           </a>
           <div class="mx-4 mb-2 rounded-xl border border-white/10 bg-white/5 p-3" x-data>
             <p class="text-[11px] text-white/50">Total amount due</p>
             <p class="font-display text-xl font-semibold text-white" x-text="'RM ' + $store.samb.totalDue.toFixed(2)"></p>
-            <a href="pay.html" class="btn btn-accent btn-sm mt-2 w-full"><iconify-icon icon="lucide:wallet"></iconify-icon>Pay Now</a>
+            <a href="pay" class="btn btn-accent btn-sm mt-2 w-full"><iconify-icon icon="lucide:wallet"></iconify-icon>Pay Now</a>
           </div>
           <ul class="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4">${navHTML(key)}</ul>
           <div class="border-t border-white/10 p-3">
-            <a href="login.html" class="nav-link"><iconify-icon icon="lucide:log-out" class="text-lg"></iconify-icon>Log Out</a>
+            <a href="./" class="nav-link"><iconify-icon icon="lucide:log-out" class="text-lg"></iconify-icon>Log Out</a>
           </div>
         </aside>
       </div>`;
@@ -382,7 +388,7 @@
     if (!el) return;
     el.className = "samb-hero samb-wave lg:sticky lg:top-0 lg:h-screen hidden overflow-hidden text-white lg:flex lg:flex-col lg:justify-between p-10 xl:p-14";
     el.innerHTML = `
-      <a href="login.html" class="flex items-center gap-3">
+      <a href="./" class="flex items-center gap-3">
         <span class="grid size-12 place-items-center rounded-2xl bg-white p-2 shadow-lg"><img src="assets/img/samb-mark.png" alt="SAMB" class="h-full object-contain"/></span>
         <span class="leading-tight"><span class="font-display block text-lg font-bold tracking-wider">SAMB</span><span class="text-xs text-white/65">Syarikat Air Melaka Berhad</span></span>
       </a>

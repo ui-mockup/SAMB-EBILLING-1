@@ -18,7 +18,7 @@
   <body data-page="bills" data-title="Copy Bill" data-crumb="Bills &amp; Payments / Copy" data-switcher="off">
     <div id="page" x-data="billView()" class="mx-auto max-w-4xl space-y-4">
       <div class="no-print flex flex-wrap items-center gap-2">
-        <a href="bills.html" class="btn btn-ghost btn-sm -ms-2 gap-1"><iconify-icon icon="lucide:arrow-left"></iconify-icon>Back to statement</a>
+        <a href="bills" class="btn btn-ghost btn-sm -ms-2 gap-1"><iconify-icon icon="lucide:arrow-left"></iconify-icon>Back to statement</a>
         <div class="ms-auto flex gap-2">
           <button class="btn btn-sm btn-outline" onclick="window.print()"><iconify-icon icon="lucide:printer"></iconify-icon>Print</button>
           <button class="btn btn-sm btn-primary" onclick="window.print()"><iconify-icon icon="lucide:file-down"></iconify-icon>Download PDF</button>
@@ -116,7 +116,7 @@
       </article>
     </div>
 
-    <script src="assets/js/samb.js?v=5"></script>
+    <script src="assets/js/samb.js?v=6"></script>
     <script>
       function billView() {
         const p = new URLSearchParams(location.search);

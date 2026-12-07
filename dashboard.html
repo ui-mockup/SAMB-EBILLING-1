@@ -60,8 +60,8 @@
               </div>
             </template>
             <div class="mt-4 flex flex-wrap gap-2">
-              <a :href="'pay.html?acct=' + acct.id" class="btn btn-accent flex-1"><iconify-icon icon="lucide:wallet"></iconify-icon>Pay Now</a>
-              <a :href="'bill.html?acct=' + acct.id + '&doc=' + latestBill.docNo" class="btn flex-1 border-white/25 bg-white/10 text-white hover:bg-white/20"><iconify-icon icon="lucide:file-down"></iconify-icon>Latest bill</a>
+              <a :href="'pay?acct=' + acct.id" class="btn btn-accent flex-1"><iconify-icon icon="lucide:wallet"></iconify-icon>Pay Now</a>
+              <a :href="'bill?acct=' + acct.id + '&doc=' + latestBill.docNo" class="btn flex-1 border-white/25 bg-white/10 text-white hover:bg-white/20"><iconify-icon icon="lucide:file-down"></iconify-icon>Latest bill</a>
             </div>
           </div>
         </div>
@@ -147,7 +147,7 @@
           <div class="card-body p-5">
             <div class="flex items-center justify-between">
               <h3 class="flex items-center gap-2 font-medium"><iconify-icon icon="lucide:id-card" class="text-primary"></iconify-icon>Account information</h3>
-              <a href="profile.html" class="btn btn-ghost btn-xs">Edit contact <iconify-icon icon="lucide:pencil"></iconify-icon></a>
+              <a href="profile" class="btn btn-ghost btn-xs">Edit contact <iconify-icon icon="lucide:pencil"></iconify-icon></a>
             </div>
             <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               <div><dt class="text-xs text-base-content/55">Name</dt><dd class="font-medium" x-text="acct.name"></dd></div>
@@ -189,7 +189,7 @@
               <h3 class="font-medium">Recent transactions</h3>
               <p class="text-xs text-base-content/55">Bills (BIL) and receipts (RCP) for this account</p>
             </div>
-            <a href="bills.html" class="btn btn-sm btn-ghost text-primary">View full statement <iconify-icon icon="lucide:arrow-right"></iconify-icon></a>
+            <a href="bills" class="btn btn-sm btn-ghost text-primary">View full statement <iconify-icon icon="lucide:arrow-right"></iconify-icon></a>
           </div>
           <div class="overflow-x-auto">
             <table class="table table-samb">
@@ -208,8 +208,8 @@
                     <td class="text-end text-success" x-text="r.credit ? SAMB.num(r.credit) : '—'"></td>
                     <td class="text-end font-medium" :class="r.balance > 0 ? '' : 'text-success'" x-text="SAMB.num(r.balance)"></td>
                     <td class="text-center">
-                      <a x-show="r.type === 'BIL'" :href="'bill.html?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs btn-square text-primary" :aria-label="'Copy bill ' + r.docNo"><iconify-icon icon="lucide:file-text" class="text-base"></iconify-icon></a>
-                      <a x-show="r.type === 'RCP'" :href="'bill.html?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs btn-square text-success" :aria-label="'Receipt ' + r.docNo"><iconify-icon icon="lucide:receipt" class="text-base"></iconify-icon></a>
+                      <a x-show="r.type === 'BIL'" :href="'bill?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs btn-square text-primary" :aria-label="'Copy bill ' + r.docNo"><iconify-icon icon="lucide:file-text" class="text-base"></iconify-icon></a>
+                      <a x-show="r.type === 'RCP'" :href="'bill?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs btn-square text-success" :aria-label="'Receipt ' + r.docNo"><iconify-icon icon="lucide:receipt" class="text-base"></iconify-icon></a>
                     </td>
                   </tr>
                 </template>
@@ -220,7 +220,7 @@
       </section>
     </div>
 
-    <script src="assets/js/samb.js?v=5"></script>
+    <script src="assets/js/samb.js?v=6"></script>
     <script>
       function dashboard() {
         return {

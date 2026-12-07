@@ -77,8 +77,8 @@
               </div>
 
               <div class="flex gap-2">
-                <a href="dashboard.html" class="btn btn-sm btn-outline flex-1" @click="$store.samb.setAccount(a.id)">View dashboard</a>
-                <a :href="'pay.html?acct=' + a.id" class="btn btn-sm btn-primary flex-1" :class="a.balance <= 0 && 'btn-soft'">Pay</a>
+                <a href="dashboard" class="btn btn-sm btn-outline flex-1" @click="$store.samb.setAccount(a.id)">View dashboard</a>
+                <a :href="'pay?acct=' + a.id" class="btn btn-sm btn-primary flex-1" :class="a.balance <= 0 && 'btn-soft'">Pay</a>
               </div>
             </div>
           </article>
@@ -135,6 +135,6 @@
       </dialog>
     </div>
 
-    <script src="assets/js/samb.js?v=5"></script>
+    <script src="assets/js/samb.js?v=6"></script>
   </body>
 </html>

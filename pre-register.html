@@ -50,7 +50,7 @@
         }">
         <div class="w-full max-w-2xl">
           <div class="mb-6 flex items-center justify-between">
-            <a href="login.html" class="btn btn-ghost btn-sm -ms-2 gap-1"><iconify-icon icon="lucide:arrow-left"></iconify-icon>Back to log in</a>
+            <a href="./" class="btn btn-ghost btn-sm -ms-2 gap-1"><iconify-icon icon="lucide:arrow-left"></iconify-icon>Back to log in</a>
             <img src="assets/img/samb-mark.png" alt="SAMB" class="h-9 lg:hidden" />
           </div>
 
@@ -169,7 +169,7 @@
               </div>
 
               <div class="flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-between">
-                <a href="login.html" class="link link-primary link-hover text-sm">I'm already a user</a>
+                <a href="./" class="link link-primary link-hover text-sm">I'm already a user</a>
                 <button class="btn btn-primary w-full sm:w-auto sm:px-10" :disabled="loading">
                   <span class="loading loading-spinner loading-sm" x-show="loading" x-cloak></span>
                   Register <iconify-icon icon="lucide:arrow-right" x-show="!loading"></iconify-icon>
@@ -209,8 +209,8 @@
                 </ul>
 
                 <div class="mt-6 flex flex-wrap justify-center gap-2">
-                  <a href="emails.html#approved" class="btn btn-primary"><iconify-icon icon="lucide:mail-open"></iconify-icon>Preview approval email</a>
-                  <a href="login.html" class="btn btn-ghost">Back to log in</a>
+                  <a href="emails#approved" class="btn btn-primary"><iconify-icon icon="lucide:mail-open"></iconify-icon>Preview approval email</a>
+                  <a href="./" class="btn btn-ghost">Back to log in</a>
                 </div>
                 <p class="mt-4 text-xs text-base-content/50">Didn't get it? Check your spam folder or <button class="link" @click="SAMB.toast('Email resent to ' + f.email, 'info')">resend</button>.</p>
               </div>
@@ -236,6 +236,6 @@
       <form method="dialog" class="modal-backdrop"><button>close</button></form>
     </dialog>
 
-    <script src="assets/js/samb.js?v=5"></script>
+    <script src="assets/js/samb.js?v=6"></script>
   </body>
 </html>

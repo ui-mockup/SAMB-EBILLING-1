@@ -8,22 +8,22 @@ All names, IC numbers, account numbers and amounts are **fictional mock data**.
 
 ## Run
 
-Open the site through any static server: `index.html` redirects to `login.html`, and `prototype-map.html` lists every screen. The pages load Tailwind, daisyUI, Alpine,
+Links use clean URLs (`/accounts`, not `/accounts.html`), which GitHub Pages serves automatically. The root `/` is the login page, and `/prototype-map` lists every screen. The pages load Tailwind, daisyUI, Alpine,
 Iconify and ApexCharts from CDNs, so you need an internet connection.
 
 ```bash
-python3 -m http.server 8771 --directory /Users/macintosh/Sites/samb/V1
+python3 /Users/macintosh/Sites/samb/V1/serve.py 8771
 ```
 
-Then go to http://localhost:8771/
+Then go to http://localhost:8771/ (`serve.py` maps `/accounts` to `accounts.html`, like GitHub Pages; plain `http.server` does not).
 
-**Demo login:** `demo@samb.com.my` / `Demo1234` (pre-filled on `login.html`; any other combination shows an error).
+**Demo login:** `demo@samb.com.my` / `Demo1234` (pre-filled on the login page, `index.html`; any other combination shows an error).
 
 ## Screens
 
 | Area     | File                    | Source                           |
 | -------- | ----------------------- | -------------------------------- |
-| Public   | `login.html`            | Manual                           |
+| Public   | `index.html` (login)    | Manual                           |
 | Public   | `pre-register.html`     | Manual p.2–3 (Pre-Registration)  |
 | Public   | `register.html`         | Manual p.5 (Registration Form)   |
 | Public   | `forgot-password.html`  | Manual p.7                       |

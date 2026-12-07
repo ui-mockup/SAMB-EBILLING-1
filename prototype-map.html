@@ -25,8 +25,8 @@
         <h1 class="font-display mt-10 max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">Live prototype of the redesigned e-Billing portal</h1>
         <p class="mt-3 max-w-2xl text-white/75">Every screen from the user manual, rebuilt on the Nexus design system (Tailwind CSS v4 + daisyUI 5 + Alpine.js) with SAMB branding. All data is fictional.</p>
         <div class="mt-6 flex flex-wrap gap-2">
-          <a href="login.html" class="btn btn-accent"><iconify-icon icon="lucide:play"></iconify-icon>Start at login</a>
-          <a href="dashboard.html" class="btn border-white/25 bg-white/10 text-white hover:bg-white/20">Jump to dashboard</a>
+          <a href="./" class="btn btn-accent"><iconify-icon icon="lucide:play"></iconify-icon>Start at login</a>
+          <a href="dashboard" class="btn border-white/25 bg-white/10 text-white hover:bg-white/20">Jump to dashboard</a>
         </div>
       </div>
     </header>
@@ -37,24 +37,24 @@
         <div class="card-body">
           <h2 class="font-display text-lg font-semibold">Registration flow (per user manual)</h2>
           <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <a href="pre-register.html" class="btn btn-sm btn-outline">1 · Pre-Registration</a>
+            <a href="pre-register" class="btn btn-sm btn-outline">1 · Pre-Registration</a>
             <iconify-icon icon="lucide:arrow-right" class="text-base-content/40"></iconify-icon>
-            <a href="admin-approvals.html" class="btn btn-sm btn-ghost border-dashed border-base-300">WBIS match / Admin approval</a>
+            <a href="admin-approvals" class="btn btn-sm btn-ghost border-dashed border-base-300">WBIS match / Admin approval</a>
             <iconify-icon icon="lucide:arrow-right" class="text-base-content/40"></iconify-icon>
-            <a href="emails.html#approved" class="btn btn-sm btn-outline">2 · Approval email</a>
+            <a href="emails#approved" class="btn btn-sm btn-outline">2 · Approval email</a>
             <iconify-icon icon="lucide:arrow-right" class="text-base-content/40"></iconify-icon>
-            <a href="register.html" class="btn btn-sm btn-outline">3 · Registration Form</a>
+            <a href="register" class="btn btn-sm btn-outline">3 · Registration Form</a>
             <iconify-icon icon="lucide:arrow-right" class="text-base-content/40"></iconify-icon>
-            <a href="emails.html#welcome" class="btn btn-sm btn-outline">4 · Welcome email</a>
+            <a href="emails#welcome" class="btn btn-sm btn-outline">4 · Welcome email</a>
             <iconify-icon icon="lucide:arrow-right" class="text-base-content/40"></iconify-icon>
-            <a href="login.html" class="btn btn-sm btn-primary">5 · Log in</a>
+            <a href="./" class="btn btn-sm btn-primary">5 · Log in</a>
           </div>
           <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <a href="forgot-password.html" class="btn btn-sm btn-outline">Forgot Password</a>
+            <a href="forgot-password" class="btn btn-sm btn-outline">Forgot Password</a>
             <iconify-icon icon="lucide:arrow-right" class="text-base-content/40"></iconify-icon>
-            <a href="emails.html#reset" class="btn btn-sm btn-outline">Reset email</a>
+            <a href="emails#reset" class="btn btn-sm btn-outline">Reset email</a>
             <iconify-icon icon="lucide:arrow-right" class="text-base-content/40"></iconify-icon>
-            <a href="reset-password.html" class="btn btn-sm btn-outline">Password Recovery</a>
+            <a href="reset-password" class="btn btn-sm btn-outline">Password Recovery</a>
           </div>
         </div>
       </section>
@@ -64,20 +64,20 @@
         <h2 class="font-display mb-3 text-lg font-semibold">All screens</h2>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" x-data>
           <template x-for="s in [
-              ['Public', 'login.html', 'lucide:log-in', 'Log In', 'Email + password, links to register & forgot password.', 'manual'],
-              ['Public', 'pre-register.html', 'lucide:user-plus', 'Pre-Registration', 'Account no. (auto-dash), name, IC, contacts, Owner/Tenant, terms.', 'manual'],
-              ['Public', 'register.html', 'lucide:key-round', 'Registration Form', 'Verified details + password with live rule checklist.', 'manual'],
-              ['Public', 'forgot-password.html', 'lucide:life-buoy', 'Forgot Password', 'Account no. + IC → reset link by email.', 'manual'],
-              ['Public', 'reset-password.html', 'lucide:shield-check', 'Password Recovery', 'Set a new password from the email link.', 'manual'],
-              ['Email', 'emails.html', 'lucide:mail', 'Email templates', 'Approval, welcome and reset emails redesigned.', 'manual'],
-              ['Customer', 'dashboard.html', 'lucide:layout-dashboard', 'Dashboard', 'Balance, usage & billing charts, account info, transactions.', 'manual'],
-              ['Customer', 'bills.html', 'lucide:receipt-text', 'Bills & Payments', 'Full statement: filter, search, paginate, export CSV.', 'new'],
-              ['Customer', 'bill.html', 'lucide:file-text', 'Copy Bill / Receipt', 'Printable bill with reading & charge breakdown.', 'manual'],
-              ['Customer', 'pay.html', 'lucide:wallet', 'Pay Bill', 'Multi-account payment, method, review, success.', 'new'],
-              ['Customer', 'accounts.html', 'lucide:droplets', 'My Accounts', 'Linked owner/tenant accounts, add & pending.', 'new'],
-              ['Customer', 'profile.html', 'lucide:user-round', 'Profile & Security', 'Contacts, change password, sessions, notifications.', 'new'],
-              ['Customer', 'contact.html', 'lucide:headphones', 'Help & Contact', 'Searchable FAQ from the manual + contact form.', 'new'],
-              ['Admin', 'admin-approvals.html', 'lucide:shield-check', 'Pre-Reg Approvals', 'Officer reviews WBIS mismatches side by side.', 'new'],
+              ['Public', './', 'lucide:log-in', 'Log In', 'Email + password, links to register & forgot password.', 'manual'],
+              ['Public', 'pre-register', 'lucide:user-plus', 'Pre-Registration', 'Account no. (auto-dash), name, IC, contacts, Owner/Tenant, terms.', 'manual'],
+              ['Public', 'register', 'lucide:key-round', 'Registration Form', 'Verified details + password with live rule checklist.', 'manual'],
+              ['Public', 'forgot-password', 'lucide:life-buoy', 'Forgot Password', 'Account no. + IC → reset link by email.', 'manual'],
+              ['Public', 'reset-password', 'lucide:shield-check', 'Password Recovery', 'Set a new password from the email link.', 'manual'],
+              ['Email', 'emails', 'lucide:mail', 'Email templates', 'Approval, welcome and reset emails redesigned.', 'manual'],
+              ['Customer', 'dashboard', 'lucide:layout-dashboard', 'Dashboard', 'Balance, usage & billing charts, account info, transactions.', 'manual'],
+              ['Customer', 'bills', 'lucide:receipt-text', 'Bills & Payments', 'Full statement: filter, search, paginate, export CSV.', 'new'],
+              ['Customer', 'bill', 'lucide:file-text', 'Copy Bill / Receipt', 'Printable bill with reading & charge breakdown.', 'manual'],
+              ['Customer', 'pay', 'lucide:wallet', 'Pay Bill', 'Multi-account payment, method, review, success.', 'new'],
+              ['Customer', 'accounts', 'lucide:droplets', 'My Accounts', 'Linked owner/tenant accounts, add & pending.', 'new'],
+              ['Customer', 'profile', 'lucide:user-round', 'Profile & Security', 'Contacts, change password, sessions, notifications.', 'new'],
+              ['Customer', 'contact', 'lucide:headphones', 'Help & Contact', 'Searchable FAQ from the manual + contact form.', 'new'],
+              ['Admin', 'admin-approvals', 'lucide:shield-check', 'Pre-Reg Approvals', 'Officer reviews WBIS mismatches side by side.', 'new'],
             ]">
             <a :href="s[1]" class="card group border border-base-300 bg-base-100 transition hover:-translate-y-0.5 hover:border-primary hover:shadow-md">
               <div class="card-body gap-2 p-5">
@@ -112,6 +112,6 @@
         </div>
       </section>
     </main>
-    <script src="assets/js/samb.js?v=5"></script>
+    <script src="assets/js/samb.js?v=6"></script>
   </body>
 </html>
