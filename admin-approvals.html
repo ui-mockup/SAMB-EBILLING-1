@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pre-Registration Approvals · SAMB Admin</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body data-page="admin" data-title="Pre-Registration Approvals" data-crumb="Admin / Approvals" data-switcher="off">
+    <div id="page" class="mx-auto max-w-[1400px] space-y-6" x-data="approvals()">
+      <div role="alert" class="alert alert-soft alert-info text-sm">
+        <iconify-icon icon="lucide:info" class="text-lg"></iconify-icon>
+        <span>Per the manual: pre-registrations whose <b>account no.</b> and <b>customer name</b> match WBIS are auto-approved. Mismatches land here for a SAMB officer to review.</span>
+      </div>
+
+      <section class="grid gap-4 sm:grid-cols-4">
+        <template x-for="s in [['Awaiting review', counts.pending, 'lucide:inbox', 'warning'], ['Approved today', counts.approved + 12, 'lucide:check-check', 'success'], ['Rejected today', counts.rejected + 1, 'lucide:x', 'error'], ['Auto-approved (7d)', 186, 'lucide:zap', 'primary']]">
+          <div class="card border border-base-300 bg-base-100"><div class="card-body flex-row items-center gap-4 p-5">
+            <span class="grid size-11 place-items-center rounded-xl" :class="'bg-' + s[3] + '/12 text-' + s[3]"><iconify-icon :icon="s[2]" class="text-xl"></iconify-icon></span>
+            <div><p class="font-display text-2xl font-semibold" x-text="s[1]"></p><p class="text-xs text-base-content/60" x-text="s[0]"></p></div>
+          </div></div>
+        </template>
+      </section>
+
+      <section class="card border border-base-300 bg-base-100">
+        <div class="card-body p-0">
+          <div class="flex flex-wrap items-center gap-3 border-b border-base-300 p-4">
+            <h2 class="me-auto font-medium">Review queue</h2>
+            <div role="tablist" class="tabs tabs-box tabs-sm">
+              <template x-for="t in ['PENDING','APPROVED','REJECTED']">
+                <button class="tab" :class="filter === t && 'tab-active'" @click="filter = t" x-text="t.charAt(0) + t.slice(1).toLowerCase()"></button>
+              </template>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="table table-samb">
+              <thead><tr><th>Submitted</th><th>Account no.</th><th>Name submitted</th><th>Category</th><th>WBIS check</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <template x-for="r in rows.filter(r => r.status === filter)" :key="r.account">
+                  <tr>
+                    <td class="whitespace-nowrap text-xs" x-text="r.submitted"></td>
+                    <td class="font-mono text-xs" x-text="r.account"></td>
+                    <td x-text="r.name"></td>
+                    <td><span class="badge badge-sm badge-ghost" x-text="r.category"></span></td>
+                    <td>
+                      <span class="badge badge-sm badge-soft" :class="r.issue === 'Not found' ? 'badge-error' : 'badge-warning'">
+                        <iconify-icon icon="lucide:triangle-alert"></iconify-icon><span x-text="r.issue"></span>
+                      </span>
+                    </td>
+                    <td><span class="badge badge-sm" :class="{ 'badge-warning': r.status==='PENDING', 'badge-success': r.status==='APPROVED', 'badge-error': r.status==='REJECTED' }" x-text="r.status"></span></td>
+                    <td class="text-end"><button class="btn btn-xs btn-primary btn-soft" @click="open(r)">Review</button></td>
+                  </tr>
+                </template>
+                <tr x-show="!rows.filter(r => r.status === filter).length"><td colspan="7" class="py-10 text-center text-base-content/55">Nothing here.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Review drawer (modal) -->
+      <dialog id="review" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box max-w-3xl" x-show="cur">
+          <template x-if="cur">
+            <div>
+              <h3 class="font-display text-lg font-semibold">Review pre-registration</h3>
+              <p class="text-sm text-base-content/60">Account <b class="font-mono" x-text="cur.account"></b> · submitted <span x-text="cur.submitted"></span></p>
+              <div class="mt-4 overflow-x-auto rounded-box border border-base-300">
+                <table class="table table-sm">
+                  <thead><tr><th>Field</th><th>Submitted by customer</th><th>WBIS record</th><th></th></tr></thead>
+                  <tbody>
+                    <template x-for="f in cur.fields">
+                      <tr :class="f[1] !== f[2] && 'bg-warning/10'">
+                        <td class="text-xs text-base-content/60" x-text="f[0]"></td>
+                        <td x-text="f[1]"></td>
+                        <td x-text="f[2] || '— not found —'"></td>
+                        <td><iconify-icon :icon="f[1] === f[2] ? 'lucide:circle-check' : 'lucide:circle-alert'" :class="f[1] === f[2] ? 'text-success' : 'text-warning'"></iconify-icon></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+              <fieldset class="fieldset mt-4 p-0">
+                <legend class="fieldset-legend">Officer note (sent to customer if rejected)</legend>
+                <textarea class="textarea w-full" rows="2" x-model="note" placeholder="e.g. Name differs from bill — please re-submit with name as printed."></textarea>
+              </fieldset>
+              <div class="modal-action">
+                <form method="dialog"><button class="btn btn-ghost">Close</button></form>
+                <button class="btn btn-error btn-outline" @click="decide('REJECTED')" x-show="cur.status === 'PENDING'"><iconify-icon icon="lucide:x"></iconify-icon>Reject</button>
+                <button class="btn btn-success" @click="decide('APPROVED')" x-show="cur.status === 'PENDING'"><iconify-icon icon="lucide:check"></iconify-icon>Approve &amp; send email</button>
+              </div>
+            </div>
+          </template>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+      </dialog>
+    </div>
+
+    <script src="assets/js/samb.js?v=3"></script>
+    <script>
+      function approvals() {
+        const mk = (submitted, account, name, wbisName, category, ic, issue) => ({
+          submitted, account, name, category, issue, status: "PENDING",
+          fields: [["Account no.", account, issue === "Not found" ? "" : account], ["Customer name", name, wbisName], ["IC / Reg. no.", ic, issue === "Not found" ? "" : ic], ["Category", category, issue === "Not found" ? "" : category]],
+        });
+        return {
+          filter: "PENDING", cur: null, note: "",
+          rows: [
+            mk("04-Dec-2026 09:12", "30554120-77810233", "NUR AISYAH BT KAMAL", "NUR AISYAH BINTI KAMAL", "TENANT", "950302045678", "Name mismatch"),
+            mk("03-Dec-2026 16:40", "11820455-60021987", "TAN WEI MING", "TAN WEI MENG", "OWNER", "820514045123", "Name mismatch"),
+            mk("03-Dec-2026 11:05", "22093311-48120056", "SYARIKAT MAJU JAYA SDN BHD", "MAJU JAYA SDN BHD", "OWNER", "201901023456", "Name mismatch"),
+            mk("02-Dec-2026 08:58", "99999999-00000001", "RAJESH A/L KUMAR", "", "TENANT", "900101045555", "Not found"),
+          ],
+          get counts() {
+            return { pending: this.rows.filter((r) => r.status === "PENDING").length, approved: this.rows.filter((r) => r.status === "APPROVED").length, rejected: this.rows.filter((r) => r.status === "REJECTED").length };
+          },
+          open(r) { this.cur = r; this.note = ""; document.getElementById("review").showModal(); },
+          decide(s) {
+            this.cur.status = s;
+            document.getElementById("review").close();
+            SAMB.toast(s === "APPROVED" ? "Approved — approval email sent to customer" : "Rejected — customer notified", s === "APPROVED" ? "success" : "info");
+          },
+        };
+      }
+    </script>
+  </body>
+</html>

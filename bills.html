@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Bills &amp; Payments · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body data-page="bills" data-title="Bills &amp; Payments" data-crumb="Bills &amp; Payments">
+    <div id="page" x-data="statement()" x-init="$watch('$store.samb.accountId', () => page = 1)" class="mx-auto max-w-[1400px] space-y-6">
+      <!-- Summary -->
+      <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="card border border-base-300 bg-base-100"><div class="card-body gap-1 p-5">
+          <p class="text-sm text-base-content/60">Current balance</p>
+          <p class="font-display text-2xl font-semibold" :class="acct.balance > 0 ? 'text-error' : 'text-success'" x-text="SAMB.rm(Math.abs(acct.balance))"></p>
+          <p class="text-xs text-base-content/55" x-text="acct.balance > 0 ? 'Amount due' : 'Credit on account'"></p>
+        </div></div>
+        <div class="card border border-base-300 bg-base-100"><div class="card-body gap-1 p-5">
+          <p class="text-sm text-base-content/60">Billed (12 months)</p>
+          <p class="font-display text-2xl font-semibold" x-text="SAMB.rm(totals.debit)"></p>
+          <p class="text-xs text-base-content/55"><span x-text="totals.bills"></span> bills</p>
+        </div></div>
+        <div class="card border border-base-300 bg-base-100"><div class="card-body gap-1 p-5">
+          <p class="text-sm text-base-content/60">Paid (12 months)</p>
+          <p class="font-display text-2xl font-semibold text-success" x-text="SAMB.rm(totals.credit)"></p>
+          <p class="text-xs text-base-content/55"><span x-text="totals.receipts"></span> receipts</p>
+        </div></div>
+        <div class="card border border-base-300 bg-base-100"><div class="card-body gap-1 p-5">
+          <p class="text-sm text-base-content/60">Total consumption</p>
+          <p class="font-display text-2xl font-semibold"><span x-text="totals.cons"></span> m³</p>
+          <p class="text-xs text-base-content/55">Meter <span x-text="acct.meter"></span></p>
+        </div></div>
+      </section>
+
+      <!-- Statement -->
+      <section class="card border border-base-300 bg-base-100">
+        <div class="card-body p-0">
+          <div class="flex flex-wrap items-center gap-3 border-b border-base-300 p-4 sm:p-5">
+            <div class="me-auto">
+              <h2 class="font-medium">Account statement</h2>
+              <p class="text-xs text-base-content/55">Account <b x-text="acct.id"></b> · <span x-text="acct.nickname"></span></p>
+            </div>
+            <div role="tablist" class="tabs tabs-box tabs-sm">
+              <button role="tab" class="tab" :class="type === 'ALL' && 'tab-active'" @click="type = 'ALL'; page = 1">All</button>
+              <button role="tab" class="tab" :class="type === 'BIL' && 'tab-active'" @click="type = 'BIL'; page = 1">Bills</button>
+              <button role="tab" class="tab" :class="type === 'RCP' && 'tab-active'" @click="type = 'RCP'; page = 1">Receipts</button>
+            </div>
+            <label class="input input-sm w-full sm:w-56">
+              <iconify-icon icon="lucide:search" class="text-base-content/50"></iconify-icon>
+              <input type="search" placeholder="Search doc no. or date" x-model="q" @input="page = 1" />
+            </label>
+            <button class="btn btn-sm btn-outline" @click="exportCsv()"><iconify-icon icon="lucide:download"></iconify-icon>Export CSV</button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="table table-samb">
+              <thead>
+                <tr>
+                  <th>Type</th><th>Date</th><th>Doc no.</th><th>Reason</th>
+                  <th class="text-end">Reading</th><th class="text-end">Cons (m³)</th>
+                  <th class="text-end">Debit (RM)</th><th class="text-end">Credit (RM)</th><th class="text-end">Balance (RM)</th>
+                  <th>Update date</th><th class="text-center">Copy bill</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="r in paged" :key="r.docNo">
+                  <tr>
+                    <td><span class="badge badge-sm" :class="r.type === 'BIL' ? 'badge-primary badge-soft' : 'badge-success badge-soft'" x-text="r.type"></span></td>
+                    <td class="whitespace-nowrap" x-text="r.date"></td>
+                    <td class="font-mono text-xs" x-text="r.docNo"></td>
+                    <td class="text-xs text-base-content/70" x-text="r.reason || '—'"></td>
+                    <td class="text-end" x-text="r.type === 'BIL' ? r.reading : '—'"></td>
+                    <td class="text-end" x-text="r.type === 'BIL' ? r.cons : '—'"></td>
+                    <td class="text-end" x-text="r.debit ? SAMB.num(r.debit) : '—'"></td>
+                    <td class="text-end text-success" x-text="r.credit ? SAMB.num(r.credit) : '—'"></td>
+                    <td class="text-end font-medium" :class="r.balance > 0 ? '' : 'text-success'" x-text="SAMB.num(r.balance)"></td>
+                    <td class="whitespace-nowrap text-xs text-base-content/60" x-text="r.updated"></td>
+                    <td class="text-center">
+                      <a :href="'bill.html?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs gap-1" :class="r.type === 'BIL' ? 'text-primary' : 'text-success'">
+                        <iconify-icon :icon="r.type === 'BIL' ? 'lucide:file-text' : 'lucide:receipt'" class="text-base"></iconify-icon>
+                        <span class="hidden xl:inline" x-text="r.type === 'BIL' ? 'Bill' : 'Receipt'"></span>
+                      </a>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="!filtered.length">
+                  <td colspan="11" class="py-12 text-center text-base-content/55">
+                    <iconify-icon icon="lucide:search-x" class="text-3xl"></iconify-icon>
+                    <p class="mt-2">No transactions match your filters.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 p-4 text-sm">
+            <p class="text-base-content/60">
+              Showing <b x-text="filtered.length ? (page - 1) * per + 1 : 0"></b>–<b x-text="Math.min(page * per, filtered.length)"></b> of <b x-text="filtered.length"></b> entries
+            </p>
+            <div class="join">
+              <button class="btn btn-sm join-item" :disabled="page === 1" @click="page--" aria-label="Previous page"><iconify-icon icon="lucide:chevron-left"></iconify-icon></button>
+              <template x-for="p in pages">
+                <button class="btn btn-sm join-item" :class="p === page && 'btn-primary'" @click="page = p" x-text="p"></button>
+              </template>
+              <button class="btn btn-sm join-item" :disabled="page === pages" @click="page++" aria-label="Next page"><iconify-icon icon="lucide:chevron-right"></iconify-icon></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div role="alert" class="alert alert-soft alert-info text-sm">
+        <iconify-icon icon="lucide:info" class="text-lg"></iconify-icon>
+        <span>Negative balance means you have credit with SAMB. Online payments can take up to 3 working days to appear as a receipt (RCP).</span>
+      </div>
+    </div>
+
+    <script src="assets/js/samb.js?v=3"></script>
+    <script>
+      function statement() {
+        return {
+          type: "ALL", q: "", page: 1, per: 10,
+          get acct() { return this.$store.samb.account; },
+          get filtered() {
+            const q = this.q.trim().toLowerCase();
+            return this.acct.ledger.filter((r) =>
+              (this.type === "ALL" || r.type === this.type) &&
+              (!q || r.docNo.toLowerCase().includes(q) || r.date.toLowerCase().includes(q))
+            );
+          },
+          get pages() { return Math.max(1, Math.ceil(this.filtered.length / this.per)); },
+          get paged() { return this.filtered.slice((this.page - 1) * this.per, this.page * this.per); },
+          get totals() {
+            const l = this.acct.ledger;
+            return {
+              debit: l.reduce((s, r) => s + r.debit, 0),
+              credit: l.reduce((s, r) => s + r.credit, 0),
+              cons: l.reduce((s, r) => s + r.cons, 0),
+              bills: l.filter((r) => r.type === "BIL").length,
+              receipts: l.filter((r) => r.type === "RCP").length,
+            };
+          },
+          exportCsv() {
+            const head = ["Type", "Date", "Doc No", "Reason", "Reading", "Cons(m3)", "Debit", "Credit", "Balance", "Update Date"];
+            const rows = this.filtered.map((r) => [r.type, r.date, r.docNo, r.reason, r.reading, r.cons, r.debit.toFixed(2), r.credit.toFixed(2), r.balance.toFixed(2), r.updated]);
+            const csv = [head, ...rows].map((r) => r.join(",")).join("\n");
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+            a.download = "statement-" + this.acct.id + ".csv";
+            a.click();
+            SAMB.toast("Statement exported");
+          },
+        };
+      }
+    </script>
+  </body>
+</html>

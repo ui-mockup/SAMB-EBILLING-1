@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Profile &amp; Security · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body data-page="profile" data-title="Profile &amp; Security" data-crumb="Profile" data-switcher="off">
+    <div id="page" class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[280px_1fr]" x-data="{ tab: 'profile' }">
+      <!-- Left: identity -->
+      <aside class="space-y-4">
+        <div class="card border border-base-300 bg-base-100">
+          <div class="card-body items-center p-6 text-center">
+            <span class="avatar avatar-placeholder"><span class="size-20 rounded-full bg-primary text-2xl font-semibold text-primary-content" x-text="$store.samb.user.initials"></span></span>
+            <p class="mt-2 font-medium" x-text="$store.samb.user.name"></p>
+            <p class="text-xs text-base-content/55">Customer since <span x-text="$store.samb.user.since"></span></p>
+            <span class="badge badge-soft badge-success badge-sm mt-1"><iconify-icon icon="lucide:badge-check"></iconify-icon>Verified</span>
+          </div>
+        </div>
+        <ul class="menu w-full rounded-box border border-base-300 bg-base-100 p-2">
+          <li><button :class="tab === 'profile' && 'menu-active'" @click="tab = 'profile'"><iconify-icon icon="lucide:user-round"></iconify-icon>Personal details</button></li>
+          <li><button :class="tab === 'security' && 'menu-active'" @click="tab = 'security'"><iconify-icon icon="lucide:shield"></iconify-icon>Password &amp; security</button></li>
+          <li><button :class="tab === 'notif' && 'menu-active'" @click="tab = 'notif'"><iconify-icon icon="lucide:bell"></iconify-icon>Notifications</button></li>
+        </ul>
+      </aside>
+
+      <!-- Right -->
+      <div>
+        <!-- Personal -->
+        <section x-show="tab === 'profile'" class="rise card border border-base-300 bg-base-100">
+          <form class="card-body gap-5 p-6" @submit.prevent="SAMB.toast('Contact details saved')">
+            <div>
+              <h2 class="font-display text-lg font-semibold">Personal details</h2>
+              <p class="text-sm text-base-content/60">Name and IC come from your SAMB records. Contact SAMB to change them.</p>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <fieldset class="fieldset p-0"><legend class="fieldset-legend">Full name</legend>
+                <label class="input w-full"><iconify-icon icon="lucide:lock" class="text-base-content/40"></iconify-icon><input readonly :value="$store.samb.user.name" /></label></fieldset>
+              <fieldset class="fieldset p-0"><legend class="fieldset-legend">IC number</legend>
+                <label class="input w-full"><iconify-icon icon="lucide:lock" class="text-base-content/40"></iconify-icon><input readonly :value="$store.samb.user.ic" /></label></fieldset>
+              <fieldset class="fieldset p-0 sm:col-span-2"><legend class="fieldset-legend">Email (login ID)</legend>
+                <label class="input w-full"><iconify-icon icon="lucide:mail" class="text-base-content/50"></iconify-icon><input type="email" x-model="$store.samb.user.email" /><span class="badge badge-soft badge-success badge-xs">verified</span></label>
+                <p class="label">Changing your email sends a confirmation link to the new address.</p></fieldset>
+              <fieldset class="fieldset p-0"><legend class="fieldset-legend">Mobile number</legend>
+                <label class="input w-full"><iconify-icon icon="lucide:smartphone" class="text-base-content/50"></iconify-icon><input x-model="$store.samb.user.mobile" /></label></fieldset>
+              <fieldset class="fieldset p-0"><legend class="fieldset-legend">Home number</legend>
+                <label class="input w-full"><iconify-icon icon="lucide:phone" class="text-base-content/50"></iconify-icon><input x-model="$store.samb.user.home" /></label></fieldset>
+              <fieldset class="fieldset p-0"><legend class="fieldset-legend">Office number</legend>
+                <label class="input w-full"><iconify-icon icon="lucide:building-2" class="text-base-content/50"></iconify-icon><input x-model="$store.samb.user.office" placeholder="Optional" /></label></fieldset>
+            </div>
+            <div class="flex justify-end gap-2 border-t border-base-300 pt-4">
+              <button type="reset" class="btn btn-ghost">Cancel</button>
+              <button class="btn btn-primary">Save changes</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Security -->
+        <section x-show="tab === 'security'" x-cloak class="rise space-y-6"
+          x-data="{ cur: '', pw: '', pw2: '', get r() { return SAMB.passwordRules(this.pw, this.pw2); },
+                    save() { if (!this.cur) return SAMB.toast('Enter your current password', 'error');
+                             if (!(this.r.length && this.r.upper && this.r.number && this.r.match)) return SAMB.toast('New password does not meet the requirements', 'error');
+                             this.cur = this.pw = this.pw2 = ''; SAMB.toast('Password updated'); } }">
+          <div class="card border border-base-300 bg-base-100">
+            <form class="card-body gap-4 p-6" @submit.prevent="save()">
+              <h2 class="font-display text-lg font-semibold">Change password</h2>
+              <fieldset class="fieldset p-0"><legend class="fieldset-legend">Current password</legend><input type="password" class="input w-full" x-model="cur" autocomplete="current-password" /></fieldset>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <fieldset class="fieldset p-0"><legend class="fieldset-legend">New password</legend><input type="password" class="input w-full" x-model="pw" autocomplete="new-password" /></fieldset>
+                <fieldset class="fieldset p-0"><legend class="fieldset-legend">Retype new password</legend><input type="password" class="input w-full" x-model="pw2" autocomplete="new-password" /></fieldset>
+              </div>
+              <ul class="flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                <template x-for="[k, label] in [['length','8+ characters'],['upper','1 uppercase'],['number','1 number'],['match','Passwords match']]">
+                  <li class="flex items-center gap-1.5" :class="r[k] ? 'text-success' : 'text-base-content/55'"><iconify-icon :icon="r[k] ? 'lucide:circle-check' : 'lucide:circle'"></iconify-icon><span x-text="label"></span></li>
+                </template>
+              </ul>
+              <div class="flex justify-end"><button class="btn btn-primary">Update password</button></div>
+            </form>
+          </div>
+          <div class="card border border-base-300 bg-base-100">
+            <div class="card-body p-6">
+              <h2 class="font-display text-lg font-semibold">Recent sign-ins</h2>
+              <ul class="divide-y divide-base-200 text-sm">
+                <li class="flex items-center gap-3 py-3"><iconify-icon icon="lucide:monitor" class="text-xl text-base-content/50"></iconify-icon><div class="grow"><p class="font-medium">Chrome on macOS <span class="badge badge-soft badge-success badge-xs ms-1">this device</span></p><p class="text-xs text-base-content/55">Melaka, MY · just now</p></div></li>
+                <li class="flex items-center gap-3 py-3"><iconify-icon icon="lucide:smartphone" class="text-xl text-base-content/50"></iconify-icon><div class="grow"><p class="font-medium">Safari on iPhone</p><p class="text-xs text-base-content/55">Melaka, MY · 3 days ago</p></div><button class="btn btn-ghost btn-xs text-error" @click="SAMB.toast('Signed out of iPhone', 'info')">Sign out</button></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section x-show="tab === 'notif'" x-cloak class="rise card border border-base-300 bg-base-100">
+          <div class="card-body gap-2 p-6">
+            <h2 class="font-display text-lg font-semibold">Notifications</h2>
+            <p class="text-sm text-base-content/60">Choose how SAMB contacts you about your accounts.</p>
+            <template x-for="n in [
+                ['New bill issued', 'Email me when a new bill is available', true],
+                ['Payment due reminder', 'SMS 5 days before the due date', true],
+                ['Payment received', 'Email a receipt when a payment posts', true],
+                ['High usage alert', 'Notify me if usage is 30% above my average', false],
+                ['Supply interruptions', 'Scheduled maintenance in my area', true],
+                ['Paperless billing', 'Stop sending printed bills to my address', false]]">
+              <label class="flex cursor-pointer items-center justify-between gap-4 border-b border-base-200 py-3 last:border-0">
+                <span><span class="block font-medium" x-text="n[0]"></span><span class="text-xs text-base-content/60" x-text="n[1]"></span></span>
+                <input type="checkbox" class="toggle toggle-primary" :checked="n[2]" @change="SAMB.toast('Preference saved')" />
+              </label>
+            </template>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="assets/js/samb.js?v=3"></script>
+  </body>
+</html>

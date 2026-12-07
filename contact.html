@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Help &amp; Contact · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body data-page="contact" data-title="Help &amp; Contact" data-crumb="Help" data-switcher="off">
+    <div id="page" class="mx-auto max-w-6xl space-y-6" x-data="{ q: '' }">
+      <section class="samb-hero samb-wave overflow-hidden rounded-box px-6 py-10 text-center text-white sm:py-14">
+        <h2 class="font-display text-3xl font-semibold">How can we help?</h2>
+        <p class="mt-1 text-white/75">Search common questions about e-Billing.</p>
+        <label class="input input-lg mx-auto mt-6 w-full max-w-xl border-0 text-base-content">
+          <iconify-icon icon="lucide:search" class="text-base-content/50"></iconify-icon>
+          <input type="search" placeholder="e.g. reset password, account number" x-model="q" />
+        </label>
+      </section>
+
+      <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <section class="space-y-2">
+          <h3 class="font-display text-lg font-semibold">Frequently asked questions</h3>
+          <template x-for="(f, i) in [
+              ['How do I register for e-Billing?', 'Click “Register your water account” on the login page. Enter your account number (with the dash, e.g. 12345678-87654321), your name exactly as on the bill, IC / company registration number, contact details and whether you are the Owner or Tenant. Then check your email for the approval link.'],
+              ['Why is my pre-registration still pending?', 'If your account number and name match our billing system (WBIS) you are approved automatically. If not, a SAMB officer reviews the request manually — usually within 1–2 working days.'],
+              ['What are the password requirements?', 'At least 8 characters, with at least one uppercase letter and one number — for example Ab123456. Both password fields must match.'],
+              ['I forgot my password. What do I do?', 'Click “Forgot password?” on the login page, enter your account number and IC / company registration number. A reset link is sent to your registered email.'],
+              ['Where do I find my account number?', 'It is printed at the top of your SAMB water bill in the format 8 digits – 8 digits.'],
+              ['What does a negative balance mean?', 'A negative balance (e.g. -3.85) means you have credit with SAMB. It will be deducted from your next bill.'],
+              ['How long until my payment shows?', 'Online payments normally appear as a receipt (RCP) within 3 working days.'],
+              ['Can I manage more than one account?', 'Yes. Go to My Accounts → Add account to link additional premises you own or rent.']
+            ].filter(f => !q || (f[0] + f[1]).toLowerCase().includes(q.toLowerCase()))">
+            <div class="collapse-arrow collapse border border-base-300 bg-base-100">
+              <input type="radio" name="faq" :checked="i === 0" />
+              <div class="collapse-title font-medium" x-text="f[0]"></div>
+              <div class="collapse-content text-sm text-base-content/70"><p x-text="f[1]"></p></div>
+            </div>
+          </template>
+        </section>
+
+        <aside class="space-y-4">
+          <div class="card border border-base-300 bg-base-100">
+            <form class="card-body gap-3 p-5" @submit.prevent="SAMB.toast('Message sent — ticket #EB' + Math.floor(Math.random()*90000+10000)); $el.reset()">
+              <h3 class="font-display text-lg font-semibold">Send us a message</h3>
+              <select class="select w-full" required>
+                <option value="">Topic…</option>
+                <option>Billing enquiry</option><option>Payment issue</option><option>Registration / login</option><option>Meter reading dispute</option><option>Other</option>
+              </select>
+              <select class="select w-full">
+                <template x-for="a in $store.samb.accounts"><option x-text="a.id"></option></template>
+              </select>
+              <textarea class="textarea w-full" rows="4" placeholder="Describe your issue" required></textarea>
+              <button class="btn btn-primary"><iconify-icon icon="lucide:send"></iconify-icon>Send</button>
+            </form>
+          </div>
+          <div class="card border border-base-300 bg-base-100">
+            <div class="card-body gap-3 p-5 text-sm">
+              <h3 class="font-display text-lg font-semibold">Other ways to reach us</h3>
+              <p class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary"><iconify-icon icon="lucide:headphones"></iconify-icon></span><span>Customer care hotline<br /><span class="text-base-content/55">[SAMB hotline number]</span></span></p>
+              <p class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary"><iconify-icon icon="lucide:mail"></iconify-icon></span><span>Email<br /><span class="text-base-content/55">[SAMB support email]</span></span></p>
+              <p class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary"><iconify-icon icon="lucide:globe"></iconify-icon></span><span>Website<br /><span class="text-base-content/55">samb.com.my</span></span></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script src="assets/js/samb.js?v=3"></script>
+  </body>
+</html>

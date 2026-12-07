@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pay Bill · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body data-page="pay" data-title="Pay Bill" data-crumb="Pay Bill" data-switcher="off">
+    <div id="page" x-data="payFlow()" class="mx-auto max-w-5xl">
+      <ul class="steps mb-8 w-full text-xs">
+        <li class="step" :class="step >= 1 && 'step-primary'">Select accounts</li>
+        <li class="step" :class="step >= 2 && 'step-primary'">Payment method</li>
+        <li class="step" :class="step >= 3 && 'step-primary'">Review &amp; pay</li>
+        <li class="step" :class="step >= 4 && 'step-primary'">Done</li>
+      </ul>
+
+      <div class="grid gap-6 lg:grid-cols-[1fr_320px]" x-show="step < 4">
+        <div class="space-y-4">
+          <!-- STEP 1 -->
+          <section x-show="step === 1" class="rise space-y-3">
+            <h2 class="font-display text-xl font-semibold">Which accounts are you paying?</h2>
+            <template x-for="item in items" :key="item.acct.id">
+              <div class="card cursor-pointer border bg-base-100 transition" :class="item.on ? 'border-primary ring-1 ring-primary' : 'border-base-300'" @click="item.on = !item.on">
+                <div class="card-body flex-row flex-wrap items-center gap-4 p-5">
+                  <input type="checkbox" class="checkbox checkbox-primary" x-model="item.on" @click.stop :aria-label="'Pay account ' + item.acct.id" />
+                  <div class="min-w-0 grow">
+                    <p class="font-medium" x-text="item.acct.id"></p>
+                    <p class="text-xs text-base-content/60"><span x-text="item.acct.nickname"></span> · <span x-text="item.acct.category"></span></p>
+                    <p class="mt-1 text-xs" :class="item.acct.balance > 0 ? 'text-error' : 'text-success'"
+                       x-text="item.acct.balance > 0 ? 'Outstanding ' + SAMB.rm(item.acct.balance) + ' · due ' + item.acct.dueDate : 'In credit ' + SAMB.rm(Math.abs(item.acct.balance)) + ' — advance payment'"></p>
+                  </div>
+                  <label class="input w-40" @click.stop>
+                    <span class="text-base-content/50">RM</span>
+                    <input type="number" min="0" step="0.01" x-model.number="item.amount" @focus="item.on = true" class="text-end" aria-label="Amount" />
+                  </label>
+                </div>
+              </div>
+            </template>
+            <p class="text-xs text-base-content/55">Minimum payment RM 1.00 per account. You can pay more than the balance — the excess becomes credit.</p>
+          </section>
+
+          <!-- STEP 2 -->
+          <section x-show="step === 2" x-cloak class="rise space-y-3">
+            <h2 class="font-display text-xl font-semibold">How would you like to pay?</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <template x-for="m in methods" :key="m.id">
+                <label class="card cursor-pointer border bg-base-100 transition" :class="method === m.id ? 'border-primary ring-1 ring-primary' : 'border-base-300 hover:border-base-content/30'">
+                  <div class="card-body flex-row items-center gap-4 p-5">
+                    <input type="radio" name="method" class="radio radio-primary radio-sm" :value="m.id" x-model="method" />
+                    <span class="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><iconify-icon :icon="m.icon" class="text-xl"></iconify-icon></span>
+                    <div><p class="font-medium" x-text="m.name"></p><p class="text-xs text-base-content/60" x-text="m.desc"></p></div>
+                  </div>
+                </label>
+              </template>
+            </div>
+            <fieldset class="fieldset p-0" x-show="method === 'fpx'">
+              <legend class="fieldset-legend">Select your bank</legend>
+              <select class="select w-full" x-model="bank">
+                <option value="">Choose bank…</option>
+                <template x-for="b in banks"><option x-text="b"></option></template>
+              </select>
+            </fieldset>
+            <fieldset class="fieldset p-0">
+              <legend class="fieldset-legend">Send receipt to</legend>
+              <label class="input w-full"><iconify-icon icon="lucide:mail" class="text-base-content/50"></iconify-icon><input type="email" :value="$store.samb.user.email" /></label>
+            </fieldset>
+          </section>
+
+          <!-- STEP 3 -->
+          <section x-show="step === 3" x-cloak class="rise space-y-3">
+            <h2 class="font-display text-xl font-semibold">Review your payment</h2>
+            <div class="card border border-base-300 bg-base-100">
+              <div class="card-body p-0">
+                <table class="table">
+                  <thead><tr><th>Account</th><th class="text-end">Amount</th></tr></thead>
+                  <tbody>
+                    <template x-for="item in selected" :key="item.acct.id">
+                      <tr><td><p class="font-medium" x-text="item.acct.id"></p><p class="text-xs text-base-content/55" x-text="item.acct.nickname"></p></td><td class="text-end font-medium" x-text="SAMB.rm(item.amount)"></td></tr>
+                    </template>
+                  </tbody>
+                </table>
+                <div class="flex items-center justify-between border-t border-base-300 p-4 text-sm">
+                  <span class="text-base-content/60">Method</span>
+                  <span class="font-medium" x-text="methodName + (method === 'fpx' && bank ? ' · ' + bank : '')"></span>
+                </div>
+              </div>
+            </div>
+            <div role="alert" class="alert alert-soft alert-warning text-sm">
+              <iconify-icon icon="lucide:flask-conical" class="text-lg"></iconify-icon>
+              <span>Prototype only — no real payment is made. In production you'd be redirected to the payment gateway here.</span>
+            </div>
+          </section>
+
+          <div class="flex justify-between pt-2">
+            <button class="btn btn-ghost" x-show="step > 1" @click="step--"><iconify-icon icon="lucide:arrow-left"></iconify-icon>Back</button>
+            <span x-show="step === 1"></span>
+            <button class="btn btn-primary min-w-40" @click="next()" :disabled="processing">
+              <span class="loading loading-spinner loading-sm" x-show="processing" x-cloak></span>
+              <span x-text="step === 3 ? 'Pay ' + SAMB.rm(total) : 'Continue'"></span>
+              <iconify-icon icon="lucide:arrow-right" x-show="step < 3"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <aside class="lg:sticky lg:top-24 lg:self-start">
+          <div class="card samb-hero overflow-hidden text-white">
+            <div class="card-body p-5">
+              <p class="text-xs uppercase tracking-wider text-white/65">Payment summary</p>
+              <template x-for="item in selected" :key="item.acct.id">
+                <div class="flex justify-between text-sm"><span class="text-white/80" x-text="item.acct.id"></span><span x-text="SAMB.num(item.amount)"></span></div>
+              </template>
+              <p class="text-sm text-white/60" x-show="!selected.length">No accounts selected</p>
+              <div class="my-2 border-t border-white/15"></div>
+              <div class="flex items-end justify-between">
+                <span class="text-sm text-white/70">Total</span>
+                <span class="font-display text-3xl font-semibold" x-text="SAMB.rm(total)"></span>
+              </div>
+              <p class="mt-2 flex items-center gap-1.5 text-xs text-white/60"><iconify-icon icon="lucide:shield-check"></iconify-icon>Secured payment · no extra charges</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- STEP 4: success -->
+      <section x-show="step === 4" x-cloak class="rise mx-auto max-w-lg">
+        <div class="card border border-base-300 bg-base-100">
+          <div class="card-body items-center p-8 text-center">
+            <span class="grid size-20 place-items-center rounded-full bg-success/15 text-success"><iconify-icon icon="lucide:circle-check-big" class="text-4xl"></iconify-icon></span>
+            <h2 class="font-display mt-3 text-2xl font-semibold">Payment successful</h2>
+            <p class="text-base-content/65">Thank you! A receipt has been emailed to <b x-text="$store.samb.user.email"></b>.</p>
+            <dl class="mt-4 grid w-full grid-cols-2 gap-y-2 rounded-box bg-base-200/60 p-4 text-sm">
+              <dt class="text-start text-base-content/60">Reference</dt><dd class="text-end font-mono" x-text="ref"></dd>
+              <dt class="text-start text-base-content/60">Amount</dt><dd class="text-end font-semibold" x-text="SAMB.rm(total)"></dd>
+              <dt class="text-start text-base-content/60">Method</dt><dd class="text-end" x-text="methodName"></dd>
+              <dt class="text-start text-base-content/60">Accounts</dt><dd class="text-end" x-text="selected.length"></dd>
+            </dl>
+            <p class="mt-2 text-xs text-base-content/50">It may take up to 3 working days to show on your statement.</p>
+            <div class="mt-4 flex w-full gap-2">
+              <button class="btn btn-outline flex-1" onclick="window.print()"><iconify-icon icon="lucide:printer"></iconify-icon>Print</button>
+              <a href="dashboard.html" class="btn btn-primary flex-1">Back to dashboard</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="assets/js/samb.js?v=3"></script>
+    <script>
+      function payFlow() {
+        const pre = new URLSearchParams(location.search).get("acct");
+        return {
+          step: 1, method: "fpx", bank: "", processing: false, ref: "",
+          items: SAMB.accounts.map((a) => ({ acct: a, on: pre ? a.id === pre : a.balance > 0, amount: a.balance > 0 ? +a.balance.toFixed(2) : 10 })),
+          methods: [
+            { id: "fpx", name: "FPX Online Banking", desc: "Pay directly from your bank", icon: "lucide:landmark" },
+            { id: "card", name: "Credit / Debit Card", desc: "Visa, Mastercard", icon: "lucide:credit-card" },
+            { id: "duitnow", name: "DuitNow QR", desc: "Scan with any banking app", icon: "lucide:qr-code" },
+            { id: "ewallet", name: "e-Wallet", desc: "Touch 'n Go, Boost, GrabPay", icon: "lucide:smartphone" },
+          ],
+          banks: ["Maybank2u", "CIMB Clicks", "Public Bank", "RHB Now", "Bank Islam", "Hong Leong Connect", "AmOnline", "Bank Rakyat"],
+          get selected() { return this.items.filter((i) => i.on && i.amount > 0); },
+          get total() { return this.selected.reduce((s, i) => s + Number(i.amount), 0); },
+          get methodName() { return (this.methods.find((m) => m.id === this.method) || {}).name; },
+          next() {
+            if (this.step === 1) {
+              if (!this.selected.length) return SAMB.toast("Select at least one account to pay.", "error");
+              if (this.selected.some((i) => i.amount < 1)) return SAMB.toast("Minimum payment is RM 1.00 per account.", "error");
+            }
+            if (this.step === 2 && this.method === "fpx" && !this.bank) return SAMB.toast("Choose your bank.", "error");
+            if (this.step === 3) {
+              this.processing = true;
+              setTimeout(() => {
+                this.processing = false;
+                this.ref = "SAMB" + Date.now().toString(36).toUpperCase().slice(-8);
+                this.step = 4;
+              }, 1300);
+              return;
+            }
+            this.step++;
+          },
+        };
+      }
+    </script>
+  </body>
+</html>

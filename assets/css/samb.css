@@ -1,0 +1,243 @@
+/* ==========================================================================
+   SAMB e-Billing V1 — theme layer on top of Nexus (Tailwind v4 + daisyUI 5)
+   Brand: SAMB navy (#14148c) + aqua drop (#00e5c8)
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&display=swap");
+
+/* ---- daisyUI theme tokens (same variables Nexus uses in src/styles/daisyui.css) ---- */
+[data-theme="samb"] {
+  color-scheme: light;
+  --root-bg: #f5f7fb;
+  --layout-sidebar-background: #10106e;
+  --layout-topbar-background: #ffffff;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #eef1f6;
+  --color-base-300: #dde2ea;
+  --color-base-content: #1b2130;
+
+  --color-primary: #1d1d9e;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0b7fd8;
+  --color-secondary-content: #ffffff;
+  --color-accent: #00c9b0;
+  --color-accent-content: #04221e;
+  --color-neutral: #10106e;
+  --color-neutral-content: #f4f6ff;
+  --color-info: #0ea5e9;
+  --color-info-content: #ffffff;
+  --color-success: #0a9f4f;
+  --color-success-content: #ffffff;
+  --color-warning: #f5a524;
+  --color-warning-content: #2b1700;
+  --color-error: #e11d48;
+  --color-error-content: #ffffff;
+
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --radius-selector: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+[data-theme="samb-dark"] {
+  color-scheme: dark;
+  --root-bg: #0d1020;
+  --layout-sidebar-background: #0a0c1a;
+  --layout-topbar-background: #12152a;
+
+  --color-base-100: #141830;
+  --color-base-200: #1b2040;
+  --color-base-300: #272d52;
+  --color-base-content: #e8ecf8;
+
+  --color-primary: #6d74ff;
+  --color-primary-content: #ffffff;
+  --color-secondary: #38a7ff;
+  --color-secondary-content: #ffffff;
+  --color-accent: #19e0c6;
+  --color-accent-content: #04221e;
+  --color-neutral: #0a0c1a;
+  --color-neutral-content: #e8ecf8;
+  --color-info: #38bdf8;
+  --color-info-content: #031a26;
+  --color-success: #22c55e;
+  --color-success-content: #03210f;
+  --color-warning: #fbbf24;
+  --color-warning-content: #2b1700;
+  --color-error: #fb7185;
+  --color-error-content: #2a0510;
+
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --radius-selector: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+html,
+body {
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  background: var(--root-bg);
+}
+.font-display {
+  font-family: "DM Sans", "Poppins", sans-serif;
+  letter-spacing: -0.015em;
+}
+[x-cloak] {
+  display: none !important;
+}
+iconify-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+/* ---- App shell (mirrors Nexus layout.css: fixed sidebar + sticky topbar) ---- */
+.samb-sidebar {
+  background: var(--layout-sidebar-background);
+  color: #c9ccf3;
+  width: 16rem;
+}
+.samb-sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  color: #c9ccf3;
+  transition: background 0.15s, color 0.15s;
+}
+.samb-sidebar .nav-link:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: #fff;
+}
+.samb-sidebar .nav-link.active {
+  background: rgb(0 229 200 / 0.14);
+  color: #fff;
+  box-shadow: inset 3px 0 0 #00e5c8;
+}
+.samb-sidebar .nav-link.active iconify-icon {
+  color: #00e5c8;
+}
+.samb-topbar {
+  background: color-mix(in oklab, var(--layout-topbar-background) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+/* ---- Brand surfaces ---- */
+.samb-hero {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(0 229 200 / 0.35) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgb(11 127 216 / 0.45) 0%, transparent 60%),
+    linear-gradient(140deg, #0c0c5c 0%, #16169a 55%, #1a2fbf 100%);
+}
+.samb-wave {
+  position: relative;
+  isolation: isolate;
+}
+.samb-wave::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%2300e5c8' fill-opacity='0.12' d='M0,224L60,208C120,192,240,160,360,165.3C480,171,600,213,720,218.7C840,224,960,192,1080,170.7C1200,149,1320,139,1380,133.3L1440,128L1440,320L0,320Z'/%3E%3Cpath fill='%23ffffff' fill-opacity='0.06' d='M0,288L80,266.7C160,245,320,203,480,197.3C640,192,800,224,960,240C1120,256,1280,256,1360,256L1440,256L1440,320L0,320Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-size: 100% auto;
+}
+.stat-tile {
+  position: relative;
+  overflow: hidden;
+}
+.stat-tile::after {
+  content: "";
+  position: absolute;
+  inset: auto -30% -60% auto;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+/* ---- Forms ---- */
+.input[readonly],
+.input:has(input[readonly]) {
+  background: var(--color-base-200);
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+}
+
+/* ---- Tables ---- */
+.table-samb thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  font-weight: 600;
+  background: var(--color-base-200);
+}
+.table-samb tbody tr:hover {
+  background: color-mix(in oklab, var(--color-primary) 4%, transparent);
+}
+
+/* ---- Email preview frame ---- */
+.email-frame {
+  max-width: 560px;
+  margin-inline: auto;
+  background: #ffffff;
+  color: #333;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 20px 50px -20px rgb(16 16 110 / 0.35);
+}
+
+/* ---- Print (bill copy) ---- */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
+
+/* ---- Small motion ---- */
+@keyframes samb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: samb-rise 0.45s ease both;
+}
+.rise-2 {
+  animation-delay: 0.08s;
+}
+.rise-3 {
+  animation-delay: 0.16s;
+}

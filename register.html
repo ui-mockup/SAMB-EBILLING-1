@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Complete Registration · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body>
+    <div class="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <aside id="auth-aside"></aside>
+
+      <section
+        class="flex items-center justify-center p-6 sm:p-10"
+        x-data="{
+          done: false, loading: false, pw: '', pw2: '', s1: false, s2: false, tried: false,
+          get r() { return SAMB.passwordRules(this.pw, this.pw2); },
+          get ok() { return this.r.length && this.r.upper && this.r.number && this.r.match; },
+          get score() { return [this.r.length, this.r.upper, this.r.number, /[^A-Za-z0-9]/.test(this.pw), this.pw.length >= 12].filter(Boolean).length; },
+          submit() {
+            this.tried = true;
+            if (!this.ok) { SAMB.toast('Password does not meet the requirements yet.', 'error'); return; }
+            this.loading = true;
+            setTimeout(() => { this.loading = false; this.done = true; }, 900);
+          },
+          clear() { this.pw = ''; this.pw2 = ''; this.tried = false; }
+        }">
+        <div class="w-full max-w-md">
+          <ul class="steps steps-horizontal mb-8 w-full text-xs">
+            <li class="step step-primary">Pre-registration</li>
+            <li class="step step-primary">Verification</li>
+            <li class="step step-primary">Set password</li>
+          </ul>
+
+          <div x-show="!done" class="rise">
+            <div role="alert" class="alert alert-success alert-soft mb-6 text-sm">
+              <iconify-icon icon="lucide:badge-check" class="text-lg"></iconify-icon>
+              <span>Your pre-registration was <b>approved</b>. Set a password to finish.</span>
+            </div>
+            <h1 class="font-display text-3xl font-semibold">Registration form</h1>
+            <p class="mt-1 text-base-content/65">Confirm your details and create a password.</p>
+
+            <form class="mt-6 space-y-4" @submit.prevent="submit()" novalidate>
+              <div class="rounded-box border border-base-300 bg-base-200/50 p-4 text-sm">
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+                  <dt class="text-base-content/55">Account no.</dt><dd class="font-medium">21298358-31984240</dd>
+                  <dt class="text-base-content/55">Name</dt><dd class="font-medium">AHMAD FAIZAL BIN ROSLAN</dd>
+                  <dt class="text-base-content/55">Login email</dt><dd class="font-medium">faizal.roslan@example.com</dd>
+                </dl>
+                <p class="mt-3 flex items-center gap-1.5 text-xs text-base-content/50"><iconify-icon icon="lucide:lock"></iconify-icon>Verified details — contact SAMB to change.</p>
+              </div>
+
+              <fieldset class="fieldset p-0">
+                <legend class="fieldset-legend">Password</legend>
+                <label class="input w-full" :class="tried && !(r.length && r.upper && r.number) && 'input-error'">
+                  <iconify-icon icon="lucide:lock-keyhole" class="text-base-content/50"></iconify-icon>
+                  <input :type="s1 ? 'text' : 'password'" x-model="pw" placeholder="Create a password" autocomplete="new-password" />
+                  <button type="button" class="btn btn-ghost btn-circle btn-xs" @click="s1 = !s1" aria-label="Toggle password visibility"><iconify-icon :icon="s1 ? 'lucide:eye-off' : 'lucide:eye'"></iconify-icon></button>
+                </label>
+                <div class="mt-2 grid grid-cols-5 gap-1">
+                  <template x-for="i in 5">
+                    <span class="h-1.5 rounded-full transition-colors" :class="i <= score ? (score <= 2 ? 'bg-error' : score <= 3 ? 'bg-warning' : 'bg-success') : 'bg-base-300'"></span>
+                  </template>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset p-0">
+                <legend class="fieldset-legend">Retype password</legend>
+                <label class="input w-full" :class="tried && !r.match && 'input-error'">
+                  <iconify-icon icon="lucide:lock-keyhole" class="text-base-content/50"></iconify-icon>
+                  <input :type="s2 ? 'text' : 'password'" x-model="pw2" placeholder="Type it again" autocomplete="new-password" />
+                  <button type="button" class="btn btn-ghost btn-circle btn-xs" @click="s2 = !s2" aria-label="Toggle password visibility"><iconify-icon :icon="s2 ? 'lucide:eye-off' : 'lucide:eye'"></iconify-icon></button>
+                </label>
+              </fieldset>
+
+              <ul class="grid grid-cols-2 gap-2 text-xs">
+                <template x-for="[k, label] in [['length','At least 8 characters'],['upper','One uppercase letter'],['number','One number'],['match','Both passwords match']]">
+                  <li class="flex items-center gap-1.5" :class="r[k] ? 'text-success' : 'text-base-content/55'">
+                    <iconify-icon :icon="r[k] ? 'lucide:circle-check' : 'lucide:circle'"></iconify-icon><span x-text="label"></span>
+                  </li>
+                </template>
+              </ul>
+
+              <div class="flex gap-3 pt-2">
+                <button class="btn btn-primary flex-1" :disabled="loading">
+                  <span class="loading loading-spinner loading-sm" x-show="loading" x-cloak></span>Submit
+                </button>
+                <button type="button" class="btn btn-ghost" @click="clear()">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <div x-show="done" x-cloak class="rise text-center">
+            <span class="mx-auto grid size-20 place-items-center rounded-full bg-success/15 text-success"><iconify-icon icon="lucide:party-popper" class="text-4xl"></iconify-icon></span>
+            <h1 class="font-display mt-5 text-3xl font-semibold">You're all set!</h1>
+            <p class="mx-auto mt-2 max-w-sm text-base-content/70">Your SAMB e-Billing account is ready. A welcome email has been sent to <b>faizal.roslan@example.com</b>.</p>
+            <div class="mt-6 flex flex-col gap-2">
+              <a href="login.html" class="btn btn-primary"><iconify-icon icon="lucide:log-in"></iconify-icon>Log in now</a>
+              <a href="emails.html#welcome" class="btn btn-ghost btn-sm">Preview welcome email</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script src="assets/js/samb.js?v=3"></script>
+  </body>
+</html>

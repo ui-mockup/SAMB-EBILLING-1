@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Dashboard · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts@4"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body data-page="dashboard" data-title="Dashboard" data-crumb="Dashboard">
+    <div id="page" x-data="dashboard()" x-init="init()" class="mx-auto max-w-[1400px] space-y-6">
+      <!-- Mobile account switcher (topbar switcher is md+) -->
+      <label class="select w-full md:hidden">
+        <iconify-icon icon="lucide:droplet" class="text-primary"></iconify-icon>
+        <select @change="$store.samb.setAccount($event.target.value)" aria-label="Select account">
+          <template x-for="a in $store.samb.accounts" :key="a.id">
+            <option :value="a.id" :selected="a.id === $store.samb.accountId" x-text="a.id + ' · ' + a.category"></option>
+          </template>
+        </select>
+      </label>
+
+      <!-- ===== Hero: greeting + balance ===== -->
+      <section class="samb-hero samb-wave rise relative overflow-hidden rounded-box text-white">
+        <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
+            <p class="text-sm text-white/70" x-text="greeting + ','"></p>
+            <h2 class="font-display text-2xl font-semibold sm:text-3xl" x-text="$store.samb.user.short"></h2>
+            <div class="mt-5 flex flex-wrap items-center gap-2 text-sm">
+              <span class="badge border-0 bg-white/15 font-medium text-white"><iconify-icon icon="lucide:hash"></iconify-icon><span x-text="acct.id"></span></span>
+              <span class="badge border-0 bg-white/15 text-white" x-text="acct.category"></span>
+              <span class="badge border-0 bg-[#5ff5df] font-medium text-[#04221e]"><span class="size-1.5 rounded-full bg-current"></span><span x-text="acct.status"></span></span>
+            </div>
+            <p class="mt-3 flex items-start gap-2 text-sm text-white/75">
+              <iconify-icon icon="lucide:map-pin" class="mt-0.5"></iconify-icon>
+              <span x-text="[acct.address.house, acct.address.street, acct.address.town, acct.address.postcode + ' ' + acct.address.state].join(', ')"></span>
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur">
+            <p class="text-xs font-medium uppercase tracking-wider text-white/65">Outstanding balance</p>
+            <template x-if="acct.balance > 0">
+              <div>
+                <p class="font-display mt-1 text-4xl font-semibold" x-text="SAMB.rm(acct.balance)"></p>
+                <p class="mt-1 text-sm text-white/70">Due by <b class="text-white" x-text="acct.dueDate"></b></p>
+              </div>
+            </template>
+            <template x-if="acct.balance <= 0">
+              <div>
+                <p class="font-display mt-1 text-4xl font-semibold" x-text="SAMB.rm(Math.abs(acct.balance))"></p>
+                <p class="mt-1 flex items-center gap-1.5 text-sm text-[#5ff5df]"><iconify-icon icon="lucide:circle-check"></iconify-icon>In credit — nothing to pay</p>
+              </div>
+            </template>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <a :href="'pay.html?acct=' + acct.id" class="btn btn-accent flex-1"><iconify-icon icon="lucide:wallet"></iconify-icon>Pay Now</a>
+              <a :href="'bill.html?acct=' + acct.id + '&doc=' + latestBill.docNo" class="btn flex-1 border-white/25 bg-white/10 text-white hover:bg-white/20"><iconify-icon icon="lucide:file-down"></iconify-icon>Latest bill</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Stat tiles ===== -->
+      <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="card stat-tile rise rise-2 border border-base-300 bg-base-100 text-primary">
+          <div class="card-body gap-1 p-5 text-base-content">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-base-content/60">Water usage (last month)</p>
+              <span class="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary"><iconify-icon icon="lucide:droplet" class="text-lg"></iconify-icon></span>
+            </div>
+            <p class="font-display text-2xl font-semibold"><span x-text="acct.lastUsage"></span> m³</p>
+            <p class="flex items-center gap-1 text-xs" :class="usageDelta > 0 ? 'text-warning' : 'text-success'">
+              <iconify-icon :icon="usageDelta > 0 ? 'lucide:trending-up' : 'lucide:trending-down'"></iconify-icon>
+              <span x-text="(usageDelta > 0 ? '+' : '') + usageDelta + '% vs previous month'"></span>
+            </p>
+          </div>
+        </div>
+        <div class="card stat-tile rise rise-2 border border-base-300 bg-base-100 text-accent">
+          <div class="card-body gap-1 p-5 text-base-content">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-base-content/60">Meter number</p>
+              <span class="grid size-9 place-items-center rounded-lg bg-accent/15 text-accent"><iconify-icon icon="lucide:gauge" class="text-lg"></iconify-icon></span>
+            </div>
+            <p class="font-display text-2xl font-semibold" x-text="acct.meter"></p>
+            <p class="text-xs text-base-content/55">Last reading <b x-text="acct.lastReadingValue"></b> · <span x-text="acct.tariff"></span></p>
+          </div>
+        </div>
+        <div class="card stat-tile rise rise-3 border border-base-300 bg-base-100 text-secondary">
+          <div class="card-body gap-1 p-5 text-base-content">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-base-content/60">Last reading date</p>
+              <span class="grid size-9 place-items-center rounded-lg bg-secondary/10 text-secondary"><iconify-icon icon="lucide:calendar-check" class="text-lg"></iconify-icon></span>
+            </div>
+            <p class="font-display text-2xl font-semibold" x-text="acct.lastReading"></p>
+            <p class="text-xs text-base-content/55">Next reading ~ 28-Dec-2026</p>
+          </div>
+        </div>
+        <div class="card stat-tile rise rise-3 border border-base-300 bg-base-100 text-success">
+          <div class="card-body gap-1 p-5 text-base-content">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-base-content/60">Last payment</p>
+              <span class="grid size-9 place-items-center rounded-lg bg-success/10 text-success"><iconify-icon icon="lucide:receipt" class="text-lg"></iconify-icon></span>
+            </div>
+            <p class="font-display text-2xl font-semibold" x-text="acct.lastPayment"></p>
+            <p class="text-xs text-base-content/55"><span x-text="SAMB.rm(acct.lastPaymentAmount)"></span> received</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Charts ===== -->
+      <section class="grid gap-4 xl:grid-cols-2">
+        <div class="card border border-base-300 bg-base-100">
+          <div class="card-body p-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-medium">Water usage</h3>
+                <p class="text-xs text-base-content/55">Monthly consumption, m³ — last 12 months</p>
+              </div>
+              <span class="badge badge-soft badge-primary">Avg <span x-text="avgUsage"></span> m³</span>
+            </div>
+            <div id="usageChart" class="-mx-2 mt-2 min-h-[260px]"></div>
+          </div>
+        </div>
+        <div class="card border border-base-300 bg-base-100">
+          <div class="card-body p-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-medium">Billing vs payment</h3>
+                <p class="text-xs text-base-content/55">Amount billed and paid per month, RM</p>
+              </div>
+            </div>
+            <div id="billingChart" class="-mx-2 mt-2 min-h-[260px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Account information ===== -->
+      <section class="grid gap-4 lg:grid-cols-2">
+        <div class="card border border-base-300 bg-base-100">
+          <div class="card-body p-5">
+            <div class="flex items-center justify-between">
+              <h3 class="flex items-center gap-2 font-medium"><iconify-icon icon="lucide:id-card" class="text-primary"></iconify-icon>Account information</h3>
+              <a href="profile.html" class="btn btn-ghost btn-xs">Edit contact <iconify-icon icon="lucide:pencil"></iconify-icon></a>
+            </div>
+            <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+              <div><dt class="text-xs text-base-content/55">Name</dt><dd class="font-medium" x-text="acct.name"></dd></div>
+              <div><dt class="text-xs text-base-content/55">IC number</dt><dd class="font-medium" x-text="acct.ic"></dd></div>
+              <div><dt class="text-xs text-base-content/55">Mobile number</dt><dd class="font-medium" x-text="$store.samb.user.mobile"></dd></div>
+              <div><dt class="text-xs text-base-content/55">Home number</dt><dd class="font-medium" x-text="$store.samb.user.home || '—'"></dd></div>
+              <div><dt class="text-xs text-base-content/55">Office number</dt><dd class="font-medium" x-text="$store.samb.user.office || '—'"></dd></div>
+              <div><dt class="text-xs text-base-content/55">Meter number</dt><dd class="font-medium" x-text="acct.meter"></dd></div>
+              <div><dt class="text-xs text-base-content/55">Last reading date</dt><dd class="font-medium" x-text="acct.lastReading"></dd></div>
+              <div><dt class="text-xs text-base-content/55">Outstanding balance</dt><dd class="font-medium" :class="acct.balance > 0 ? 'text-error' : 'text-success'" x-text="SAMB.num(acct.balance)"></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="card border border-base-300 bg-base-100">
+          <div class="card-body p-5">
+            <h3 class="flex items-center gap-2 font-medium"><iconify-icon icon="lucide:map-pinned" class="text-primary"></iconify-icon>Installation address</h3>
+            <div class="mt-3 grid gap-4 sm:grid-cols-[1fr_auto]">
+              <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                <div><dt class="text-xs text-base-content/55">House / building no.</dt><dd class="font-medium" x-text="acct.address.house"></dd></div>
+                <div><dt class="text-xs text-base-content/55">Street name</dt><dd class="font-medium" x-text="acct.address.street"></dd></div>
+                <div><dt class="text-xs text-base-content/55">Town / suburb</dt><dd class="font-medium" x-text="acct.address.town"></dd></div>
+                <div><dt class="text-xs text-base-content/55">City</dt><dd class="font-medium" x-text="acct.address.city || '—'"></dd></div>
+                <div><dt class="text-xs text-base-content/55">State</dt><dd class="font-medium" x-text="acct.address.state"></dd></div>
+                <div><dt class="text-xs text-base-content/55">Postcode</dt><dd class="font-medium" x-text="acct.address.postcode"></dd></div>
+              </dl>
+              <div class="hidden h-full min-h-32 w-40 place-items-center rounded-box border border-dashed border-base-300 bg-base-200/60 text-center text-xs text-base-content/45 sm:grid">
+                <span><iconify-icon icon="lucide:map" class="text-2xl"></iconify-icon><br />Map preview</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Recent transactions ===== -->
+      <section class="card border border-base-300 bg-base-100">
+        <div class="card-body p-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-5 pb-3">
+            <div>
+              <h3 class="font-medium">Recent transactions</h3>
+              <p class="text-xs text-base-content/55">Bills (BIL) and receipts (RCP) for this account</p>
+            </div>
+            <a href="bills.html" class="btn btn-sm btn-ghost text-primary">View full statement <iconify-icon icon="lucide:arrow-right"></iconify-icon></a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="table table-samb">
+              <thead>
+                <tr><th>Type</th><th>Date</th><th>Doc no.</th><th class="text-end">Reading</th><th class="text-end">Cons (m³)</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th class="text-end">Balance</th><th class="text-center">Copy bill</th></tr>
+              </thead>
+              <tbody>
+                <template x-for="r in acct.ledger.slice(0, 6)" :key="r.docNo">
+                  <tr>
+                    <td><span class="badge badge-sm" :class="r.type === 'BIL' ? 'badge-primary badge-soft' : 'badge-success badge-soft'" x-text="r.type"></span></td>
+                    <td class="whitespace-nowrap" x-text="r.date"></td>
+                    <td class="font-mono text-xs" x-text="r.docNo"></td>
+                    <td class="text-end" x-text="r.type === 'BIL' ? r.reading : '—'"></td>
+                    <td class="text-end" x-text="r.type === 'BIL' ? r.cons : '—'"></td>
+                    <td class="text-end" x-text="r.debit ? SAMB.num(r.debit) : '—'"></td>
+                    <td class="text-end text-success" x-text="r.credit ? SAMB.num(r.credit) : '—'"></td>
+                    <td class="text-end font-medium" :class="r.balance > 0 ? '' : 'text-success'" x-text="SAMB.num(r.balance)"></td>
+                    <td class="text-center">
+                      <a x-show="r.type === 'BIL'" :href="'bill.html?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs btn-square text-primary" :aria-label="'Copy bill ' + r.docNo"><iconify-icon icon="lucide:file-text" class="text-base"></iconify-icon></a>
+                      <a x-show="r.type === 'RCP'" :href="'bill.html?acct=' + acct.id + '&doc=' + r.docNo" class="btn btn-ghost btn-xs btn-square text-success" :aria-label="'Receipt ' + r.docNo"><iconify-icon icon="lucide:receipt" class="text-base"></iconify-icon></a>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="assets/js/samb.js?v=3"></script>
+    <script>
+      function dashboard() {
+        return {
+          charts: {},
+          get acct() { return this.$store.samb.account; },
+          get latestBill() { return this.acct.ledger.find((r) => r.type === "BIL"); },
+          get greeting() {
+            const h = new Date().getHours();
+            return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+          },
+          get bills() { return this.acct.ledger.filter((r) => r.type === "BIL").slice().reverse(); },
+          get usageDelta() {
+            const b = this.bills, a = b[b.length - 1].cons, p = b[b.length - 2].cons;
+            return Math.round(((a - p) / p) * 100);
+          },
+          get avgUsage() {
+            const b = this.bills;
+            return (b.reduce((s, r) => s + r.cons, 0) / b.length).toFixed(1);
+          },
+          css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); },
+          init() {
+            this.$nextTick(() => this.render());
+            this.$watch("$store.samb.accountId", () => this.render());
+            window.addEventListener("samb-theme", () => this.render());
+          },
+          render() {
+            Object.values(this.charts).forEach((c) => c.destroy());
+            const months = this.bills.map((r) => r.month);
+            const paid = this.bills.map((b) => {
+              return this.acct.ledger.filter((r) => r.type === "RCP" && r.month === b.month).reduce((s, r) => s + r.credit, 0);
+            });
+            const fg = this.css("--color-base-content"), grid = this.css("--color-base-300");
+            const base = {
+              chart: { height: 260, toolbar: { show: false }, fontFamily: "Poppins, sans-serif", foreColor: fg, background: "transparent", animations: { speed: 450 } },
+              grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 8, right: 8 } },
+              dataLabels: { enabled: false },
+              theme: { mode: this.$store.samb.theme === "samb" ? "light" : "dark" },
+              xaxis: { categories: months, axisBorder: { show: false }, axisTicks: { show: false }, labels: { rotate: 0, hideOverlappingLabels: true, style: { fontSize: "11px" } }, tickPlacement: "on" },
+              legend: { position: "top", horizontalAlign: "right", fontSize: "12px" },
+            };
+            this.charts.usage = new ApexCharts(document.querySelector("#usageChart"), {
+              ...base,
+              chart: { ...base.chart, type: "area" },
+              series: [{ name: "Usage (m³)", data: this.bills.map((r) => r.cons) }],
+              colors: [this.css("--color-primary")],
+              stroke: { curve: "smooth", width: 3 },
+              fill: { type: "gradient", gradient: { opacityFrom: 0.35, opacityTo: 0.02 } },
+              markers: { size: 4, strokeWidth: 2, strokeColors: this.css("--color-base-100"), hover: { size: 6 } },
+              yaxis: { labels: { formatter: (v) => v.toFixed(0) } },
+              tooltip: { y: { formatter: (v) => v + " m³" } },
+            });
+            this.charts.billing = new ApexCharts(document.querySelector("#billingChart"), {
+              ...base,
+              chart: { ...base.chart, type: "bar" },
+              series: [
+                { name: "Bill", data: this.bills.map((r) => r.debit) },
+                { name: "Payment", data: paid },
+              ],
+              colors: [this.css("--color-primary"), this.css("--color-accent")],
+              plotOptions: { bar: { columnWidth: "55%", borderRadius: 4, borderRadiusApplication: "end" } },
+              yaxis: { labels: { formatter: (v) => "RM" + v.toFixed(0) } },
+              tooltip: { y: { formatter: (v) => SAMB.rm(v) } },
+            });
+            this.charts.usage.render();
+            this.charts.billing.render();
+          },
+        };
+      }
+    </script>
+  </body>
+</html>

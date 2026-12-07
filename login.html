@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Log In · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body>
+    <div class="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <aside id="auth-aside"></aside>
+
+      <section class="flex items-center justify-center p-6 sm:p-10">
+        <div
+          class="rise w-full max-w-md"
+          x-data="{ demo: { email: 'demo@samb.com.my', pw: 'Demo1234' },
+            email: 'demo@samb.com.my', pw: 'Demo1234', show: false, loading: false, error: '',
+            useDemo() { this.email = this.demo.email; this.pw = this.demo.pw; this.error = ''; },
+            submit() {
+              this.error = '';
+              if (!/^\S+@\S+\.\S+$/.test(this.email)) { this.error = 'Enter the email address you registered with.'; return; }
+              if (!this.pw) { this.error = 'Enter your password.'; return; }
+              if (this.email.trim().toLowerCase() !== this.demo.email || this.pw !== this.demo.pw) {
+                this.error = 'Incorrect email or password. For this demo use demo@samb.com.my / Demo1234.'; return;
+              }
+              this.loading = true;
+              setTimeout(() => location.href = 'dashboard.html', 700);
+            } }">
+          <a href="login.html" class="mb-8 flex items-center gap-3 lg:hidden">
+            <img src="assets/img/samb-mark.png" alt="SAMB" class="h-11" />
+            <span class="leading-tight"><span class="font-display block font-bold text-primary">SAMB e-Billing</span><span class="text-xs text-base-content/60">Syarikat Air Melaka Berhad</span></span>
+          </a>
+
+          <h1 class="font-display text-3xl font-semibold">Welcome back</h1>
+          <p class="mt-1.5 text-base-content/65">Log in with the email address you registered for e-Billing.</p>
+
+          <div class="mt-6 flex items-center gap-3 rounded-box border border-dashed border-primary/40 bg-primary/5 p-3 text-sm">
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><iconify-icon icon="lucide:flask-conical" class="text-lg"></iconify-icon></span>
+            <div class="min-w-0 grow leading-snug">
+              <p class="font-medium">Demo account</p>
+              <p class="text-xs text-base-content/65">Email <b class="font-mono" x-text="demo.email"></b> · Password <b class="font-mono" x-text="demo.pw"></b></p>
+            </div>
+            <button type="button" class="btn btn-xs btn-primary btn-soft" @click="useDemo()">Fill in</button>
+          </div>
+
+          <div role="alert" class="alert alert-error alert-soft mt-4 text-sm" x-show="error" x-cloak>
+            <iconify-icon icon="lucide:circle-alert" class="text-lg"></iconify-icon><span x-text="error"></span>
+          </div>
+
+          <form class="mt-6 space-y-4" @submit.prevent="submit()" novalidate>
+            <fieldset class="fieldset p-0">
+              <legend class="fieldset-legend">Email address</legend>
+              <label class="input input-lg w-full">
+                <iconify-icon icon="lucide:mail" class="text-base-content/50"></iconify-icon>
+                <input type="email" x-model="email" placeholder="you@example.com" autocomplete="username" />
+              </label>
+            </fieldset>
+
+            <fieldset class="fieldset p-0">
+              <legend class="fieldset-legend flex w-full justify-between">
+                <span>Password</span>
+                <a href="forgot-password.html" class="link link-primary link-hover text-xs font-normal">Forgot password?</a>
+              </legend>
+              <label class="input input-lg w-full">
+                <iconify-icon icon="lucide:lock-keyhole" class="text-base-content/50"></iconify-icon>
+                <input :type="show ? 'text' : 'password'" x-model="pw" placeholder="Your password" autocomplete="current-password" />
+                <button type="button" class="btn btn-ghost btn-circle btn-xs" @click="show = !show" :aria-label="show ? 'Hide password' : 'Show password'">
+                  <iconify-icon :icon="show ? 'lucide:eye-off' : 'lucide:eye'"></iconify-icon>
+                </button>
+              </label>
+            </fieldset>
+
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" checked /> Keep me signed in on this device
+            </label>
+
+            <button class="btn btn-primary btn-lg w-full" :disabled="loading">
+              <span class="loading loading-spinner loading-sm" x-show="loading" x-cloak></span>
+              <iconify-icon icon="lucide:log-in" x-show="!loading"></iconify-icon>
+              Log In
+            </button>
+          </form>
+
+          <div class="divider my-8 text-xs text-base-content/50">New to SAMB e-Billing?</div>
+
+          <a href="pre-register.html" class="btn btn-outline btn-lg w-full">
+            <iconify-icon icon="lucide:user-plus"></iconify-icon> Register your water account
+          </a>
+          <p class="mt-3 text-center text-xs text-base-content/55">
+            You'll need your account number (e.g. 12345678-87654321) and IC / company registration number.
+          </p>
+
+          <div class="mt-8 flex items-center justify-center gap-4 text-xs text-base-content/55">
+            <a href="contact.html" class="link-hover flex items-center gap-1"><iconify-icon icon="lucide:headphones"></iconify-icon>Need help?</a>
+            <span>·</span>
+            <a href="index.html" class="link-hover flex items-center gap-1"><iconify-icon icon="lucide:map"></iconify-icon>Prototype map</a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script src="assets/js/samb.js?v=3"></script>
+  </body>
+</html>

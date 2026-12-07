@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="samb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pre-Registration · SAMB e-Billing</title>
+    <link rel="icon" href="assets/img/samb-mark.png" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme { --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="assets/css/samb.css?v=4" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body>
+    <div class="grid min-h-screen lg:grid-cols-[1fr_1.25fr]">
+      <aside id="auth-aside"></aside>
+
+      <section
+        class="flex justify-center p-6 sm:p-10"
+        x-data="{
+          step: 'form',
+          loading: false,
+          f: { account: '', name: '', ic: '', email: '', mobile: '', home: '', office: '', category: '', terms: false },
+          touched: {},
+          get errors() {
+            const e = {};
+            if (!/^\d{8}-\d{8}$/.test(this.f.account)) e.account = 'Use the format 12345678-87654321 (with the dash).';
+            if (this.f.name.trim().length < 3) e.name = 'Enter your name exactly as printed on your bill.';
+            if (this.f.ic.replace(/\D/g,'').length < 6) e.ic = 'Enter your IC number or company registration number.';
+            if (!/^\S+@\S+\.\S+$/.test(this.f.email)) e.email = 'We send the approval link to this email.';
+            if (this.f.mobile.replace(/\D/g,'').length < 9) e.mobile = 'Enter a valid mobile number.';
+            if (!this.f.category) e.category = 'Choose Owner or Tenant.';
+            if (!this.f.terms) e.terms = 'You must agree to the terms to continue.';
+            return e;
+          },
+          show(k) { return this.touched[k] && this.errors[k]; },
+          submit() {
+            Object.keys(this.f).forEach(k => this.touched[k] = true);
+            if (Object.keys(this.errors).length) { SAMB.toast('Please fix the highlighted fields.', 'error'); return; }
+            this.loading = true;
+            setTimeout(() => { this.loading = false; this.step = 'sent'; window.scrollTo({top:0, behavior:'smooth'}); }, 900);
+          },
+          demo() {
+            this.f = { account: '21298358-31984240', name: 'AHMAD FAIZAL BIN ROSLAN', ic: '870512045521', email: 'faizal.roslan@example.com', mobile: '0123456789', home: '', office: '', category: 'OWNER', terms: true };
+          }
+        }">
+        <div class="w-full max-w-2xl">
+          <div class="mb-6 flex items-center justify-between">
+            <a href="login.html" class="btn btn-ghost btn-sm -ms-2 gap-1"><iconify-icon icon="lucide:arrow-left"></iconify-icon>Back to log in</a>
+            <img src="assets/img/samb-mark.png" alt="SAMB" class="h-9 lg:hidden" />
+          </div>
+
+          <!-- Progress (Pre-registration → Approval → Complete registration) -->
+          <ul class="steps steps-horizontal mb-8 w-full text-xs">
+            <li class="step step-primary">Pre-registration</li>
+            <li class="step" :class="step === 'sent' && 'step-primary'">Verification</li>
+            <li class="step">Set password</li>
+          </ul>
+
+          <!-- ================= FORM ================= -->
+          <div x-show="step === 'form'" class="rise">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 class="font-display text-3xl font-semibold">Register a new user</h1>
+                <p class="mt-1 text-base-content/65">Link your SAMB water account to e-Billing. Details must match your latest bill.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs text-primary" @click="demo()"><iconify-icon icon="lucide:wand-sparkles"></iconify-icon>Fill demo data</button>
+            </div>
+
+            <form class="mt-6 space-y-6" @submit.prevent="submit()" novalidate>
+              <!-- Account -->
+              <div class="card border border-base-300 bg-base-100">
+                <div class="card-body gap-4">
+                  <h2 class="flex items-center gap-2 font-medium"><span class="badge badge-primary badge-sm">1</span>Water account</h2>
+
+                  <fieldset class="fieldset p-0">
+                    <legend class="fieldset-legend">Account number <span class="text-error">*</span></legend>
+                    <label class="input w-full" :class="show('account') && 'input-error'">
+                      <iconify-icon icon="lucide:hash" class="text-base-content/50"></iconify-icon>
+                      <input inputmode="numeric" placeholder="12345678-87654321" x-model="f.account" @input="f.account = SAMB.maskAccount($event.target.value)" @blur="touched.account = true" />
+                      <span class="tooltip tooltip-left" data-tip="Find it at the top-right of your printed bill">
+                        <iconify-icon icon="lucide:circle-help" class="text-base-content/40"></iconify-icon>
+                      </span>
+                    </label>
+                    <p class="label" :class="show('account') ? 'text-error' : ''" x-text="show('account') || 'The dash is added automatically.'"></p>
+                  </fieldset>
+
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <fieldset class="fieldset p-0">
+                      <legend class="fieldset-legend">Name (as on bill) <span class="text-error">*</span></legend>
+                      <label class="input w-full" :class="show('name') && 'input-error'">
+                        <iconify-icon icon="lucide:user-round" class="text-base-content/50"></iconify-icon>
+                        <input placeholder="e.g. SITI BINTI AHMAD" x-model="f.name" @input="f.name = f.name.toUpperCase()" @blur="touched.name = true" />
+                      </label>
+                      <p class="label text-error" x-show="show('name')" x-text="errors.name"></p>
+                    </fieldset>
+                    <fieldset class="fieldset p-0">
+                      <legend class="fieldset-legend">IC number / Company reg. no. <span class="text-error">*</span></legend>
+                      <label class="input w-full" :class="show('ic') && 'input-error'">
+                        <iconify-icon icon="lucide:id-card" class="text-base-content/50"></iconify-icon>
+                        <input placeholder="e.g. 880811041111" x-model="f.ic" @blur="touched.ic = true" />
+                      </label>
+                      <p class="label text-error" x-show="show('ic')" x-text="errors.ic"></p>
+                    </fieldset>
+                  </div>
+
+                  <fieldset class="fieldset p-0">
+                    <legend class="fieldset-legend">Application category <span class="text-error">*</span></legend>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                      <label class="flex cursor-pointer items-start gap-3 rounded-box border p-4 transition"
+                        :class="f.category === 'OWNER' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-base-300 hover:border-base-content/30'">
+                        <input type="radio" class="radio radio-primary radio-sm mt-0.5" value="OWNER" x-model="f.category" @change="touched.category = true" />
+                        <span><span class="flex items-center gap-2 font-medium"><iconify-icon icon="lucide:house" class="text-primary"></iconify-icon>Owner</span><span class="text-xs text-base-content/60">I own the property (pemilik)</span></span>
+                      </label>
+                      <label class="flex cursor-pointer items-start gap-3 rounded-box border p-4 transition"
+                        :class="f.category === 'TENANT' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-base-300 hover:border-base-content/30'">
+                        <input type="radio" class="radio radio-primary radio-sm mt-0.5" value="TENANT" x-model="f.category" @change="touched.category = true" />
+                        <span><span class="flex items-center gap-2 font-medium"><iconify-icon icon="lucide:key-round" class="text-primary"></iconify-icon>Tenant</span><span class="text-xs text-base-content/60">I rent the property (penyewa)</span></span>
+                      </label>
+                    </div>
+                    <p class="label text-error" x-show="show('category')" x-text="errors.category"></p>
+                  </fieldset>
+                </div>
+              </div>
+
+              <!-- Contact -->
+              <div class="card border border-base-300 bg-base-100">
+                <div class="card-body gap-4">
+                  <h2 class="flex items-center gap-2 font-medium"><span class="badge badge-primary badge-sm">2</span>Contact details</h2>
+                  <fieldset class="fieldset p-0">
+                    <legend class="fieldset-legend">Email address <span class="text-error">*</span></legend>
+                    <label class="input w-full" :class="show('email') && 'input-error'">
+                      <iconify-icon icon="lucide:mail" class="text-base-content/50"></iconify-icon>
+                      <input type="email" placeholder="you@example.com" x-model="f.email" @blur="touched.email = true" />
+                    </label>
+                    <p class="label" :class="show('email') ? 'text-error' : ''" x-text="show('email') || 'Becomes your login ID. We send the approval link here.'"></p>
+                  </fieldset>
+                  <div class="grid gap-4 sm:grid-cols-3">
+                    <fieldset class="fieldset p-0">
+                      <legend class="fieldset-legend">Mobile <span class="text-error">*</span></legend>
+                      <label class="input w-full" :class="show('mobile') && 'input-error'">
+                        <iconify-icon icon="lucide:smartphone" class="text-base-content/50"></iconify-icon>
+                        <input inputmode="tel" placeholder="0191234567" x-model="f.mobile" @blur="touched.mobile = true" />
+                      </label>
+                      <p class="label text-error" x-show="show('mobile')" x-text="errors.mobile"></p>
+                    </fieldset>
+                    <fieldset class="fieldset p-0">
+                      <legend class="fieldset-legend">Home <span class="font-normal text-base-content/50">(optional)</span></legend>
+                      <label class="input w-full"><iconify-icon icon="lucide:phone" class="text-base-content/50"></iconify-icon><input inputmode="tel" placeholder="06-xxx xxxx" x-model="f.home" /></label>
+                    </fieldset>
+                    <fieldset class="fieldset p-0">
+                      <legend class="fieldset-legend">Office <span class="font-normal text-base-content/50">(optional)</span></legend>
+                      <label class="input w-full"><iconify-icon icon="lucide:building-2" class="text-base-content/50"></iconify-icon><input inputmode="tel" placeholder="06-xxx xxxx" x-model="f.office" /></label>
+                    </fieldset>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="flex items-start gap-3 text-sm">
+                  <input type="checkbox" class="checkbox checkbox-primary checkbox-sm mt-0.5" :class="show('terms') && 'checkbox-error'" x-model="f.terms" @change="touched.terms = true" />
+                  <span>I agree to the <button type="button" class="link link-primary" onclick="terms.showModal()">terms and conditions</button> of SAMB e-Billing and confirm the details above are correct.</span>
+                </label>
+                <p class="mt-1 ps-8 text-xs text-error" x-show="show('terms')" x-text="errors.terms"></p>
+              </div>
+
+              <div class="flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-between">
+                <a href="login.html" class="link link-primary link-hover text-sm">I'm already a user</a>
+                <button class="btn btn-primary w-full sm:w-auto sm:px-10" :disabled="loading">
+                  <span class="loading loading-spinner loading-sm" x-show="loading" x-cloak></span>
+                  Register <iconify-icon icon="lucide:arrow-right" x-show="!loading"></iconify-icon>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ================= SENT ================= -->
+          <div x-show="step === 'sent'" x-cloak class="rise">
+            <div class="card border border-base-300 bg-base-100">
+              <div class="card-body items-center p-8 text-center sm:p-12">
+                <span class="grid size-20 place-items-center rounded-full bg-accent/15 text-accent"><iconify-icon icon="lucide:mail-check" class="text-4xl"></iconify-icon></span>
+                <h1 class="font-display mt-4 text-2xl font-semibold">Check your email</h1>
+                <p class="max-w-md text-base-content/70">
+                  We received your pre-registration for account <strong class="text-base-content" x-text="f.account"></strong>.
+                  Once verified, an approval link will be sent to <strong class="text-base-content" x-text="f.email"></strong>.
+                </p>
+
+                <ul class="timeline timeline-vertical timeline-compact mt-6 w-full max-w-md text-start">
+                  <li>
+                    <div class="timeline-middle text-success"><iconify-icon icon="lucide:circle-check" class="text-xl"></iconify-icon></div>
+                    <div class="timeline-end timeline-box border-base-300 text-sm"><b>Submitted.</b> Pre-registration received.</div>
+                    <hr class="bg-success" />
+                  </li>
+                  <li>
+                    <hr class="bg-success" />
+                    <div class="timeline-middle text-primary"><iconify-icon icon="lucide:loader-circle" class="animate-spin text-xl"></iconify-icon></div>
+                    <div class="timeline-end timeline-box border-base-300 text-sm"><b>Verification.</b> If your account number and name match our records (WBIS), you're approved automatically. Otherwise a SAMB officer reviews it.</div>
+                    <hr />
+                  </li>
+                  <li>
+                    <hr />
+                    <div class="timeline-middle text-base-content/30"><iconify-icon icon="lucide:circle-dashed" class="text-xl"></iconify-icon></div>
+                    <div class="timeline-end timeline-box border-base-300 text-sm"><b>Complete registration.</b> Click the link in the email to set your password.</div>
+                  </li>
+                </ul>
+
+                <div class="mt-6 flex flex-wrap justify-center gap-2">
+                  <a href="emails.html#approved" class="btn btn-primary"><iconify-icon icon="lucide:mail-open"></iconify-icon>Preview approval email</a>
+                  <a href="login.html" class="btn btn-ghost">Back to log in</a>
+                </div>
+                <p class="mt-4 text-xs text-base-content/50">Didn't get it? Check your spam folder or <button class="link" @click="SAMB.toast('Email resent to ' + f.email, 'info')">resend</button>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="terms" class="modal">
+      <div class="modal-box max-w-2xl">
+        <h3 class="font-display text-lg font-semibold">Terms &amp; Conditions — SAMB e-Billing</h3>
+        <div class="mt-4 max-h-[50vh] space-y-3 overflow-y-auto pe-2 text-sm text-base-content/75">
+          <p>1. e-Billing is available to registered SAMB account holders and their authorised tenants.</p>
+          <p>2. You are responsible for keeping your login credentials confidential.</p>
+          <p>3. Bills shown online are copies of the official bill. Disputes must be raised within 30 days of the bill date.</p>
+          <p>4. Payments made online may take up to 3 working days to reflect in your account.</p>
+          <p>5. SAMB may contact you via the email and phone numbers provided for billing and service notices.</p>
+          <p class="text-xs text-base-content/50">Placeholder text for the prototype — replace with SAMB's official terms.</p>
+        </div>
+        <div class="modal-action"><form method="dialog"><button class="btn btn-primary">I understand</button></form></div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <script src="assets/js/samb.js?v=3"></script>
+  </body>
+</html>
