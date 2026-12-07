@@ -348,7 +348,7 @@
         <main id="samb-main" class="flex-1 p-4 sm:p-6 lg:p-8"></main>
         <footer class="no-print flex flex-wrap items-center justify-between gap-2 border-t border-base-300 px-4 py-4 text-xs text-base-content/55 sm:px-8">
           <span>© 2026 Syarikat Air Melaka Berhad · e-Billing SAMB</span>
-          <span class="flex gap-4"><a class="link-hover" href="contact.html">Contact Us</a><a class="link-hover" href="#">Privacy Policy</a><a class="link-hover" href="index.html">Prototype map</a></span>
+          <span class="flex gap-4"><a class="link-hover" href="contact.html">Contact Us</a><a class="link-hover" href="#">Privacy Policy</a><a class="link-hover" href="prototype-map.html">Prototype map</a></span>
         </footer>
       </div>
       <div class="drawer-side z-40 no-print">

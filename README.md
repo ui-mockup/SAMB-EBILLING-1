@@ -8,7 +8,7 @@ All names, IC numbers, account numbers and amounts are **fictional mock data**.
 
 ## Run
 
-Open `index.html` through any static server. The pages load Tailwind, daisyUI, Alpine,
+Open the site through any static server: `index.html` redirects to `login.html`, and `prototype-map.html` lists every screen. The pages load Tailwind, daisyUI, Alpine,
 Iconify and ApexCharts from CDNs, so you need an internet connection.
 
 ```bash
